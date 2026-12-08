@@ -22,9 +22,11 @@ interface NavigationProps {
   /** The selected nav item. */
   current: NavSection;
   onSelect: (section: NavSection) => void;
+  /** The cards button: reopens Home's greeting cards. */
+  onCheckIn?: () => void;
 }
 
-export function Navigation({ current, onSelect }: NavigationProps) {
+export function Navigation({ current, onSelect, onCheckIn }: NavigationProps) {
   const itemProps = (id: NavSection) => ({
     href: `#${id}`,
     className: styles.iconLink,
@@ -54,7 +56,12 @@ export function Navigation({ current, onSelect }: NavigationProps) {
 
       <p className={styles.wordmark}>Y(OUR) ECO</p>
 
-      <button type="button" className={styles.checkIn} aria-label="Check in (new activity)">
+      <button
+        type="button"
+        className={styles.checkIn}
+        aria-label="Check in (new activity)"
+        onClick={onCheckIn}
+      >
         <img src={cardsIcon} alt="" width={24} height={24} />
         <img className={styles.dot} src={notificationDot} alt="" width={8} height={8} />
       </button>

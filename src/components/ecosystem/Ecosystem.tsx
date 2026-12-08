@@ -19,6 +19,8 @@ interface EcosystemProps {
 export interface EcosystemControls {
   /** Zoom back out from the selected plant. */
   clearSelection(): void;
+  /** Zoom to a plant, as if it had been clicked. */
+  selectPlant(plant: PlantRef): void;
 }
 
 /**
@@ -53,7 +55,14 @@ export const Ecosystem = forwardRef<EcosystemControls, EcosystemProps>(function 
     sceneRef.current?.setView(view);
   }, [view]);
 
-  useImperativeHandle(ref, () => ({ clearSelection: () => sceneRef.current?.clearSelection() }), []);
+  useImperativeHandle(
+    ref,
+    () => ({
+      clearSelection: () => sceneRef.current?.clearSelection(),
+      selectPlant: (p) => sceneRef.current?.selectPlant(p),
+    }),
+    [],
+  );
 
   return (
     <div

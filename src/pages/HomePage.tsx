@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Ecosystem, type EcosystemControls } from '../components/ecosystem/Ecosystem';
-import type { EcosystemView } from '../components/ecosystem/config';
+import { ECOSYSTEM_CONFIG, type EcosystemView } from '../components/ecosystem/config';
 import type { PlantHover, PlantRef } from '../components/ecosystem/scene';
 import { EntryTooltip } from '../components/garden-entry/EntryTooltip';
 import { EntryPreview } from '../components/garden-entry/EntryPreview';
-import { entryForPlant } from '../data/entries';
-import caretDown from '../assets/icons/caret-down-20.svg';
-import chevronLeft from '../assets/icons/chevron-left.svg';
-import legendRule from '../assets/ui/legend-rule.svg';
+import { GardenSidebar } from '../components/garden-entry/GardenSidebar';
+import { GardenLegend } from '../components/garden-entry/GardenLegend';
+import { Nudges } from '../components/nudges/Nudges';
+import { REFLECTIONS, entryForPlant } from '../data/entries';
 import styles from './HomePage.module.css';
 
 /** "Open" lays the garden out as a landscape; "Cluster" gathers it on a sphere. */
@@ -16,18 +16,41 @@ const VIEWS: { id: EcosystemView; label: string }[] = [
   { id: 'sphere', label: 'Cluster' },
 ];
 
-/** The number shown beside "Legend" in Figma. What it counts is still to be decided. */
-const LEGEND_COUNT = 44;
+/** Plants of each kind in the garden (one per entry). */
+const PLANT_COUNTS = {
+  log: ECOSYSTEM_CONFIG.nLogs,
+  memory: ECOSYSTEM_CONFIG.nMems,
+  reflection: ECOSYSTEM_CONFIG.nRefs,
+};
+
+/** "View log" opens the Logging page; memories and reflections have no page yet. */
+const viewEntry = (kind: PlantRef['kind']) => {
+  if (kind === 'log') window.location.hash = 'logging';
+};
+
+/** The reflection that answers the greeting card's "new visitors" question. */
+const VISITORS_REFLECTION = Math.max(
+  0,
+  REFLECTIONS.findIndex((r) => r.prompt.startsWith('Did you notice any new visitors')),
+);
 
 /** Tooltip size and gap from the pointer, in stage pixels. */
 const TIP_W = 257;
 const TIP_H = 110;
 const TIP_GAP = 16;
 
-export function HomePage() {
+interface HomePageProps {
+  /** Greeting cards (memory, reflection, news) over the garden. */
+  nudgesOpen: boolean;
+  onCloseNudges: () => void;
+}
+
+export function HomePage({ nudgesOpen, onCloseNudges }: HomePageProps) {
   const [view, setView] = useState<EcosystemView>('terrain');
   const [hover, setHover] = useState<(PlantRef & { x: number; y: number }) | null>(null);
   const [selected, setSelected] = useState<PlantRef | null>(null);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [legendOpen, setLegendOpen] = useState(false);
   const homeRef = useRef<HTMLElement>(null);
   const gardenRef = useRef<EcosystemControls>(null);
   const previewRef = useRef<HTMLElement>(null);
@@ -45,18 +68,33 @@ export function HomePage() {
     setHover({ kind: h.kind, ordinal: h.ordinal, x, y });
   }, []);
 
-  const onSelect = useCallback((p: PlantRef | null) => setSelected(p), []);
+  // Zooming to a plant puts its preview where the greeting cards sit, so they close.
+  const onSelect = useCallback(
+    (p: PlantRef | null) => {
+      setSelected(p);
+      if (p) onCloseNudges();
+    },
+    [onCloseNudges],
+  );
+  const closeSidebar = useCallback(() => setSidebarOpen(false), []);
 
-  // Escape zooms back out.
+  // The floating preview gets focus; with the sidebar open, the sidebar shows the entry instead.
   useEffect(() => {
-    if (!selected) return;
-    previewRef.current?.focus({ preventScroll: true });
+    if (selected && !sidebarOpen) previewRef.current?.focus({ preventScroll: true });
+  }, [selected, sidebarOpen]);
+
+  // Escape closes the greeting cards, then zooms back out, then closes the sidebar.
+  useEffect(() => {
+    if (!nudgesOpen && !selected && !sidebarOpen) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') gardenRef.current?.clearSelection();
+      if (e.key !== 'Escape') return;
+      if (nudgesOpen) onCloseNudges();
+      else if (selected) gardenRef.current?.clearSelection();
+      else setSidebarOpen(false);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [selected]);
+  }, [nudgesOpen, onCloseNudges, selected, sidebarOpen]);
 
   const selectedItem = selected && entryForPlant(selected.kind, selected.ordinal);
   const showTip = hover && !(selected && hover.kind === selected.kind && hover.ordinal === selected.ordinal);
@@ -90,33 +128,35 @@ export function HomePage() {
         ))}
       </div>
 
-      {/* Side panel tab. What it opens isn't designed yet. */}
-      <button type="button" className={styles.sideTab} aria-label="Open panel">
-        <img src={chevronLeft} alt="" width={24} height={24} />
-      </button>
+      <GardenLegend open={legendOpen} onToggle={() => setLegendOpen((o) => !o)} counts={PLANT_COUNTS} />
 
-      {/* Legend, collapsed. Its open state isn't designed yet. */}
-      <section className={styles.legend} aria-label="Legend">
-        <div className={styles.legendHead}>
-          <p className={styles.legendTitle}>
-            Legend <span className={styles.legendCount}>{LEGEND_COUNT}</span>
-          </p>
-          <img src={caretDown} alt="" width={20} height={20} />
-        </div>
-        <img className={styles.legendRule} src={legendRule} alt="" width={304.5} height={1} />
-      </section>
+      <GardenSidebar
+        open={sidebarOpen}
+        onToggle={() => setSidebarOpen((o) => !o)}
+        onClose={closeSidebar}
+        selected={selected}
+        onFind={(p) => gardenRef.current?.selectPlant(p)}
+        onView={(p) => viewEntry(p.kind)}
+      />
+
+      {nudgesOpen && (
+        <Nudges
+          onClose={onCloseNudges}
+          onViewReflection={() => gardenRef.current?.selectPlant({ kind: 'reflection', ordinal: VISITORS_REFLECTION })}
+        />
+      )}
 
       {hover && showTip && (
         <EntryTooltip item={entryForPlant(hover.kind, hover.ordinal)} x={hover.x} y={hover.y} />
       )}
 
-      {selected && selectedItem && (
+      {selected && selectedItem && !sidebarOpen && (
         <div className={styles.previewSlot}>
           <EntryPreview
             key={`${selected.kind}-${selected.ordinal}`}
             ref={previewRef}
             item={selectedItem}
-            onView={selectedItem.kind === 'log' ? () => (window.location.hash = 'logging') : undefined}
+            onView={() => viewEntry(selectedItem.kind)}
           />
         </div>
       )}

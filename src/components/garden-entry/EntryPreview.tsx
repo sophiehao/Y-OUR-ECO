@@ -8,13 +8,32 @@ interface EntryPreviewProps {
   item: GardenEntry;
   /** "View log / memory / reflection". */
   onView?: () => void;
+  /** In the sidebar: clicking the card goes to its plant. */
+  onFind?: () => void;
+  /** In the sidebar: this entry's plant is the one zoomed to. */
+  active?: boolean;
 }
 
 /** The longer preview shown beside a plant after clicking it (Figma "Preview"). */
-export const EntryPreview = forwardRef<HTMLElement, EntryPreviewProps>(function EntryPreview({ item, onView }, ref) {
+export const EntryPreview = forwardRef<HTMLElement, EntryPreviewProps>(function EntryPreview({ item, onView, onFind, active }, ref) {
   const label = KIND_LABEL[item.kind];
   return (
-    <section ref={ref} className={styles.preview} data-kind={item.kind} aria-label={`${label} preview`} tabIndex={-1}>
+    <section
+      ref={ref}
+      className={styles.preview}
+      data-kind={item.kind}
+      data-findable={onFind ? '' : undefined}
+      data-active={active ? '' : undefined}
+      aria-label={`${label} preview`}
+      aria-current={active || undefined}
+      tabIndex={-1}
+      onClick={onFind}
+    >
+      {onFind && (
+        <button type="button" className={styles.srOnly} onClick={onFind}>
+          Show this {label.toLowerCase()} in the garden
+        </button>
+      )}
       <div className={styles.previewBody}>
         <div className={styles.previewHead}>
           <EntryHeader kind={item.kind} date={item.entry.date} time={item.entry.time} />
@@ -54,6 +73,12 @@ export const EntryPreview = forwardRef<HTMLElement, EntryPreviewProps>(function 
           </div>
         )}
 
+        {item.kind === 'reflection' && item.entry.body && (
+          <div className={styles.story}>
+            <p className={styles.text}>{item.entry.body}</p>
+          </div>
+        )}
+
         {item.kind === 'reflection' && item.entry.colors.length > 0 && (
           <div className={styles.colors} role="img" aria-label="Colours noted in this reflection">
             {item.entry.colors.map((c, i) => (
@@ -67,7 +92,14 @@ export const EntryPreview = forwardRef<HTMLElement, EntryPreviewProps>(function 
         )}
       </div>
 
-      <button type="button" className={styles.viewButton} onClick={onView}>
+      <button
+        type="button"
+        className={styles.viewButton}
+        onClick={(e) => {
+          e.stopPropagation();
+          onView?.();
+        }}
+      >
         View {label.toLowerCase()}
       </button>
     </section>

@@ -1,0 +1,140 @@
+/*
+ * Tab + panel, pinned to the stage's right edge. Open: the panel sits 23px from
+ * the edge with the tab 16px to its left. Closed: everything slides right so
+ * only the tab shows (Figma Home 728:3811 / Home 4 728:3838).
+ */
+.sidebar {
+  position: absolute;
+  right: 23px;
+  top: 84px;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  transform: translateX(522px);
+  transition: transform 520ms var(--ease-out);
+  pointer-events: none;
+}
+.sidebar[data-open] {
+  transform: none;
+}
+.sidebar > * {
+  pointer-events: auto;
+}
+
+.tab {
+  flex: none;
+  padding: 12px 8px;
+  border: 1px solid var(--color-neutral-light);
+  border-radius: 4px;
+  background: var(--color-bg-light);
+}
+.tab img {
+  transition: transform 520ms var(--ease-out);
+}
+.sidebar[data-open] .tab img {
+  transform: rotate(180deg);
+}
+
+.panel {
+  position: relative;
+  flex: none;
+  width: 493px;
+  height: 1007px;
+  overflow: hidden;
+  border: 1px solid var(--color-neutral-light);
+  border-radius: 8px;
+  background: var(--color-bg-light);
+}
+
+.search {
+  position: absolute;
+  left: 22px;
+  top: 22px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 12px;
+  row-gap: 8px;
+  width: 447px;
+}
+/* The rule spans the full width below the search row and close button. */
+.search > img {
+  flex-basis: 100%;
+}
+.close {
+  display: flex;
+  border-radius: 2px;
+  opacity: 0.8;
+  transition: opacity var(--dur-lift) var(--ease-out);
+}
+.close:hover {
+  opacity: 1;
+}
+.searchRow {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.searchInput {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-neutral-black);
+  font-family: var(--font-heading);
+  font-size: 16px;
+  line-height: 1.2;
+  letter-spacing: inherit;
+  outline: none;
+}
+.searchInput::placeholder {
+  color: var(--color-neutral-black);
+}
+.searchInput::-webkit-search-cancel-button {
+  filter: grayscale(1);
+}
+.searchRow:focus-within {
+  outline: 2px solid var(--color-neutral-medium);
+  outline-offset: 4px;
+}
+
+/* Cards scroll beneath the search; thin rounded scrollbar 15px from the edge. */
+.list {
+  position: absolute;
+  left: 22px;
+  right: 15px;
+  top: 66px; /* 16px below the search rule */
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding-bottom: 22px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-neutral-light) transparent;
+}
+.list::-webkit-scrollbar {
+  width: 6px;
+}
+.list::-webkit-scrollbar-thumb {
+  border-radius: 100px;
+  background: var(--color-neutral-light);
+}
+.list::-webkit-scrollbar-track {
+  background: transparent;
+}
+.empty {
+  color: var(--color-neutral-medium);
+  font-size: 14px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar,
+  .tab img {
+    transition: none;
+  }
+}

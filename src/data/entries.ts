@@ -5,9 +5,12 @@
  *
  * Logs come from LOGS (logs.ts). Each plant in the garden shows one entry of
  * its kind; while there are more plants than sample entries they repeat.
+ * The extra memories and reflections (sampleEntries.ts) are written examples
+ * so every plant counted in the legend has an entry of its own.
  */
 import fireflyFieldPhoto from '../assets/photos/memory-fireflies-field.png';
 import { LOGS, type LogEntry } from './logs';
+import { EXTRA_MEMORIES, EXTRA_REFLECTIONS } from './sampleEntries';
 import type { CSSProperties } from 'react';
 
 export interface MemoryEntry {
@@ -35,6 +38,8 @@ export interface ReflectionEntry {
   prompt: string;
   date: string;
   time: string;
+  /** Written reflection, e.g. on conservation in your yard or area. */
+  body?: string;
   colors: ColorSwatch[];
 }
 
@@ -55,6 +60,7 @@ export const MEMORIES: MemoryEntry[] = [
     time: '5:23 PM EST',
     body: '',
   },
+  ...EXTRA_MEMORIES,
 ];
 
 export const REFLECTIONS: ReflectionEntry[] = [
@@ -80,6 +86,7 @@ export const REFLECTIONS: ReflectionEntry[] = [
     time: '10:30 AM EST',
     colors: [],
   },
+  ...EXTRA_REFLECTIONS,
 ];
 
 export type GardenEntry =
@@ -92,4 +99,49 @@ export function entryForPlant(kind: GardenEntry['kind'], ordinal: number): Garde
   if (kind === 'log') return { kind, entry: LOGS[ordinal % LOGS.length] };
   if (kind === 'memory') return { kind, entry: MEMORIES[ordinal % MEMORIES.length] };
   return { kind, entry: REFLECTIONS[ordinal % REFLECTIONS.length] };
+}
+
+/** One row of the sidebar: an entry and the first plant that shows it. */
+export interface ListedEntry {
+  item: GardenEntry;
+  plant: { kind: GardenEntry['kind']; ordinal: number };
+  /** Searchable text. */
+  text: string;
+}
+
+/** "3/26/2026" + "5:42 PM EST" -> a sortable timestamp (time zone ignored). */
+function timestamp(date: string, time: string) {
+  const [m, d, y] = date.split('/').map(Number);
+  const t = time.match(/(\d+):(\d+)\s*(AM|PM)/i);
+  let h = t ? Number(t[1]) % 12 : 0;
+  if (t && t[3].toUpperCase() === 'PM') h += 12;
+  return new Date(y, m - 1, d, h, t ? Number(t[2]) : 0).getTime();
+}
+
+/**
+ * Every entry, newest first. Plant n of a kind shows entry n % count, so
+ * entry i is first shown by plant i of its kind.
+ */
+export function entriesNewestFirst(): ListedEntry[] {
+  const rows: ListedEntry[] = [
+    ...LOGS.map((entry, i) => ({
+      item: { kind: 'log' as const, entry },
+      plant: { kind: 'log' as const, ordinal: i },
+      text: [entry.commonName, entry.scientificName, entry.location, entry.observations].join(' '),
+    })),
+    ...MEMORIES.map((entry, i) => ({
+      item: { kind: 'memory' as const, entry },
+      plant: { kind: 'memory' as const, ordinal: i },
+      text: [entry.prompt, entry.body].join(' '),
+    })),
+    ...REFLECTIONS.map((entry, i) => ({
+      item: { kind: 'reflection' as const, entry },
+      plant: { kind: 'reflection' as const, ordinal: i },
+      text: [entry.prompt, entry.body ?? ''].join(' '),
+    })),
+  ];
+  return rows
+    .map((r) => ({ r, t: timestamp(r.item.entry.date, r.item.entry.time) }))
+    .sort((a, b) => b.t - a.t)
+    .map(({ r }) => r);
 }

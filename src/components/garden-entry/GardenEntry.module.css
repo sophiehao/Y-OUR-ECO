@@ -209,6 +209,39 @@
   background: var(--color-neutral-dark);
 }
 
+/* In the sidebar: the whole card leads to its plant. */
+.preview[data-findable] {
+  position: relative;
+  flex: none;
+  cursor: pointer;
+  animation: none;
+  transition: border-color var(--dur-lift) var(--ease-out);
+}
+.preview[data-findable]:hover,
+.preview[data-active] {
+  border-color: var(--color-neutral-medium);
+}
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.srOnly:focus-visible {
+  /* Show focus on the card itself. */
+  width: auto;
+  height: auto;
+  clip: auto;
+  inset: 0;
+  opacity: 0;
+}
+.preview:has(.srOnly:focus-visible) {
+  outline: 2px solid var(--color-neutral-medium);
+  outline-offset: 2px;
+}
+
 @keyframes preview-in {
   from {
     opacity: 0;

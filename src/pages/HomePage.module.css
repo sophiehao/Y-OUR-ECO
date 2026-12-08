@@ -3,7 +3,9 @@
   position: absolute;
   inset: 0;
   z-index: 3; /* above the shared meadow background, below the nav (2000) */
-  overflow: hidden;
+  /* clip, not hidden: the closed sidebar sits past the right edge, and a hidden-but-
+     scrollable page would slide sideways (taking the toggle and legend) when it opens. */
+  overflow: clip;
   background: var(--color-bg-light);
 }
 
@@ -121,52 +123,6 @@
 .toggle[data-view='sphere'] .highlight {
   width: 77px;
   transform: translateX(70px);
-}
-
-/* Right-edge tab (Figma 925:29039), pinned to the stage's right edge. */
-.sideTab {
-  position: absolute;
-  right: 12px;
-  top: 534px;
-  z-index: 10;
-  padding: 12px 8px;
-  border: 1px solid var(--color-neutral-light);
-  border-radius: 4px;
-  background: var(--color-bg-light);
-}
-
-/* Legend, collapsed (Figma 934:29670). */
-.legend {
-  position: absolute;
-  left: 27px;
-  top: 1024px;
-  z-index: 10;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding: 12px 16px;
-  border: 1px solid var(--color-neutral-light);
-  border-radius: 4px;
-  background: var(--color-bg-light);
-}
-.legendHead {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-.legendTitle {
-  color: #000;
-  font-family: var(--font-heading);
-  font-size: 16px;
-  line-height: 1.2;
-  white-space: nowrap;
-}
-.legendCount {
-  margin-left: 4px; /* 8px gap, less the space character */
-  color: var(--color-neutral-medium);
-}
-.legendRule {
-  height: 1px;
 }
 
 /* Preview beside the zoomed-in plant, which sits at the centre (Figma "Up close" 942:32290). */

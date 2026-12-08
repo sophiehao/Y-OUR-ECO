@@ -1,3 +1,4 @@
+import { useCallback, useState } from 'react';
 import { Navigation, type NavSection } from './components/navigation/Navigation';
 import { useNavSection } from './components/navigation/useNavSection';
 import { Stage } from './components/stage/Stage';
@@ -17,6 +18,13 @@ const TITLES: Record<NavSection, string> = {
 /** Shared shell: background and navigation, plus the selected section's page. */
 export function App() {
   const [section, selectSection] = useNavSection();
+  // Home's greeting cards: shown when the app loads, and again from the cards button.
+  const [nudgesOpen, setNudgesOpen] = useState(true);
+  const openNudges = () => {
+    selectSection('home');
+    setNudgesOpen(true);
+  };
+  const closeNudges = useCallback(() => setNudgesOpen(false), []);
 
   return (
     <Stage>
@@ -24,10 +32,10 @@ export function App() {
         <img src={backgroundImage} alt="" />
       </div>
 
-      <Navigation current={section} onSelect={selectSection} />
+      <Navigation current={section} onSelect={selectSection} onCheckIn={openNudges} />
 
       {section === 'home' ? (
-        <HomePage />
+        <HomePage nudgesOpen={nudgesOpen} onCloseNudges={closeNudges} />
       ) : section === 'logging' ? (
         <LoggingPage />
       ) : (

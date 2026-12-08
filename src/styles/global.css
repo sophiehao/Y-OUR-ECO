@@ -10,12 +10,17 @@
   --color-neutral-dark: #2a1f14;
   --color-neutral-black: #2f2f2f;
   --color-neutral-white: #ffffff;
+  --color-black: #000000;
   --color-placeholder: #aaaaaa;
   --color-card: #5d5d5d;
   --color-overlay: rgba(47, 47, 47, 0.75);
   /* Home gradient behind the 3D garden */
   --color-meadow-light: #deffaf;
   --color-night: #17192a;
+  /* Glass panels (top of the gradient) and write-in boxes (Figma Text/Bix) */
+  --color-glass: #efece7;
+  --color-field: #e4e1de;
+  --color-field-border: #c6c4c4;
 
   /* Type */
   --font-body: 'YE Favorit', system-ui, sans-serif;

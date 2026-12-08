@@ -56,6 +56,8 @@ export interface EcosystemHandle {
   setView(view: EcosystemView): void;
   /** Zoom back out from the selected plant, if any. */
   clearSelection(): void;
+  /** Zoom to a plant, as if it had been clicked. */
+  selectPlant(plant: PlantRef): void;
   dispose(): void;
 }
 
@@ -1035,6 +1037,10 @@ export function createEcosystem(
       build();
     },
     clearSelection,
+    selectPlant(ref) {
+      const pl = plants.find((p) => p.kind === ref.kind && p.ordinal === ref.ordinal);
+      if (pl) { setHovered(null); selectPlant(pl); }
+    },
     dispose() {
       cancelAnimationFrame(frame);
       renderer.domElement.removeEventListener('pointerdown', onPickDown);
