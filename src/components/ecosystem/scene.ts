@@ -131,6 +131,25 @@ function makeSurfaceMat() {
         vec3 b=vec3(float(h),float(j),float(k)); vec3 r=b+hash3(i+b)-f; float d=length(r);
         if(d<F1){ F2=F1; F1=d; id=hash1(i+b); } else if(d<F2){ F2=d; } }
       return vec3(F1,F2,id); }
+    // Signed distance to the nearest hole edge (negative = inside a hole). Every
+    // feature point is its own round hole with its own size, and the nearest edge
+    // over all of them is taken, so neighbouring holes never meet along a
+    // straight cell border (the prototype sized each hole by its Voronoi cell,
+    // which cut holes off in straight lines where two cell sizes disagreed).
+    float holes(vec3 x, float base, float grow, float pick){
+      vec3 i=floor(x), f=fract(x); float s=8.;
+      for(int k=-1;k<=1;k++) for(int j=-1;j<=1;j++) for(int h=-1;h<=1;h++){
+        vec3 b=vec3(float(h),float(j),float(k)); vec3 r=b+hash3(i+b)-f;
+        float id=hash1(i+b);
+        float rad = pick > 0.5
+          ? base * step(0.5, id) * (0.45 + 0.7*id)
+          : base * (0.5 + 0.7*id) * grow;
+        // Smooth minimum: where two holes' contour rings meet they round into each other.
+        float d=length(r) - rad, hk=clamp(0.5 + 0.5*(d - s)/0.18, 0., 1.);
+        s=mix(d, s, hk) - 0.18*hk*(1.0-hk); }
+      return s; }
+    // 0 → 1 across a one-pixel band at v = 0, for smooth (anti-aliased) edges.
+    float aa(float v){ float w = max(fwidth(v), 1e-5); return clamp(v / w + 0.5, 0., 1.); }
     void main(){
       vec3 p; float rim = 1.0;
       if(uMode > 0.5){
@@ -142,23 +161,23 @@ function makeSurfaceMat() {
       float cov = fbm(p*1.7 + uOff);
       float t = mix(0.82, 0.18, uCov);
       float m = smoothstep(t-0.07, t+0.07, cov);
-      if(m < 0.02) discard;
-      vec3 w = worley(p*uScale + uOff*0.37);
       float warp = (fbm(p*7. + uOff*1.3) - 0.5) * 0.35;
-      float d1 = w.x + warp;
-      float rad = mix(0.12, 0.78, uHole) * (0.5 + 0.7*w.z) * (1.0 + (1.0-m)*1.6);
-      if(d1 < rad) discard;
-      vec3 w2 = worley(p*uScale*3.1 + uOff*0.71);
-      float rad2 = mix(0.04, 0.42, uHole) * step(0.5, w2.z) * (0.45 + 0.7*w2.z);
-      if(w2.x + warp*0.5 < rad2) discard;
-      float edge = 1.0 - smoothstep(0.0, 0.07, d1 - rad);
-      float ln = abs(fract((d1 - rad) * 16.0) - 0.5);
-      float line = (1.0 - smoothstep(0.03, 0.09, ln)) * uLines;
+      float grow = 1.0 + (1.0-m)*1.6;
+      float s1 = holes(p*uScale + uOff*0.37, mix(0.12, 0.78, uHole), grow, 0.) + warp;
+      float s2 = holes(p*uScale*3.1 + uOff*0.71, mix(0.04, 0.42, uHole), 1., 1.) + warp*0.5;
+      float edge = 1.0 - smoothstep(0.0, 0.07, s1);
+      float sl = s1 * 16.0;
+      float ln = abs(fract(sl) - 0.5);
+      float lw = fwidth(sl);
+      // Contour lines widen by a pixel to stay smooth, and fade where they'd get too dense to draw.
+      float line = (1.0 - smoothstep(0.03, 0.09 + lw, ln)) * uLines * (1.0 - smoothstep(0.25, 0.6, lw));
       float L = dot(uColor, vec3(.299,.587,.114));
       vec3 lineCol = L < 0.5 ? mix(uColor, vec3(1.), 0.4) : uColor*0.6;
       vec3 col = mix(uColor, lineCol, clamp(line + edge*0.5, 0., 1.));
-      float a = uOp * mix(0.55, 1.0, m) * rim;
+      float shape = aa(m - 0.02) * aa(s1) * aa(s2);
+      float a = uOp * mix(0.55, 1.0, m) * rim * shape;
       if(!gl_FrontFacing) a *= 0.4;
+      if(a < 0.002) discard;
       gl_FragColor = vec4(col, a);
     }`,
   });
