@@ -1,7 +1,12 @@
-/* The binder fills the stage; only folders and pages take pointer events. */
+/*
+ * The binder runs from the top of the stack to the bottom of the stage, drawn
+ * at its own scale (Binder sets width, height and transform). Only folders and
+ * pages take pointer events.
+ */
 .binder {
   position: absolute;
-  inset: 0;
+  left: 0;
+  transform-origin: 0 0;
   pointer-events: none;
 }
 
@@ -71,7 +76,11 @@
   top: 0;
   pointer-events: auto;
   transform: translateX(var(--x));
-  transition: transform var(--dur-fan) var(--ease-out);
+  /* Hides the strip of the front folder's pages that would peek out left of it. */
+  clip-path: inset(-200px -200px -200px var(--clip-left, 0px));
+  transition:
+    transform var(--dur-fan) var(--ease-out),
+    clip-path var(--dur-fan) var(--ease-out);
   will-change: transform;
 }
 

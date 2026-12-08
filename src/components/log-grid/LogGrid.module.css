@@ -1,8 +1,8 @@
 /*
  * Grid view 1: full log pages scaled to 379 x 456 (821 x 989 at 46.16%),
  * 26px apart, starting 226px down. Four across at the design width; the
- * column count follows the stage width. The design's grid sits 33px right
- * of centre, kept here.
+ * column count follows the stage width. Centred (the design sits it 33px
+ * right of centre, which looks lopsided at other window sizes).
  */
 .scroller {
   position: absolute;
@@ -21,13 +21,29 @@
   justify-content: center;
   gap: var(--gap);
   margin: 0;
-  padding: 226px 36px 80px 96px;
+  padding: 226px 48px 80px;
   list-style: none;
 }
 
 .cell {
   width: var(--card-w);
   height: var(--card-h);
+  /* Pages rise in one after another when the grid appears. */
+  animation: card-in 480ms var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 35ms);
+}
+
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(32px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cell {
+    animation: none;
+  }
 }
 
 .card {

@@ -53,10 +53,6 @@ export interface Category {
   tabPosition: { left: number; top: number };
   badgeIcon: IconSpec;
   folder: FolderArt;
-  /** Folder x in the collapsed stack. */
-  collapsedX: number;
-  /** [front page x, back page x] in the collapsed stack. */
-  collapsedPagesX: [number, number];
 }
 
 const FOLDER_STANDARD: FolderArt = { src: folderStandard, width: 820, height: 1279, offsetX: 0 };
@@ -70,8 +66,6 @@ export const CATEGORIES: Category[] = [
     tabPosition: { left: 783, top: 27 },
     badgeIcon: { src: badgeFireflies, width: 8, height: 21 },
     folder: { src: folderFront, width: 820, height: 1179, offsetX: 0 },
-    collapsedX: 322,
-    collapsedPagesX: [318, 320],
   },
   {
     id: 'bees',
@@ -80,8 +74,6 @@ export const CATEGORIES: Category[] = [
     tabPosition: { left: 785, top: 25 },
     badgeIcon: { src: badgeBees, width: 14, height: 19 },
     folder: FOLDER_STANDARD,
-    collapsedX: 360,
-    collapsedPagesX: [333, 346],
   },
   {
     id: 'crickets',
@@ -90,8 +82,6 @@ export const CATEGORIES: Category[] = [
     tabPosition: { left: 785, top: 25 },
     badgeIcon: { src: badgeCrickets, width: 14, height: 24 },
     folder: FOLDER_STANDARD,
-    collapsedX: 394,
-    collapsedPagesX: [368, 380],
   },
   {
     id: 'butterflies',
@@ -100,8 +90,6 @@ export const CATEGORIES: Category[] = [
     tabPosition: { left: 788, top: 21 },
     badgeIcon: { src: badgeButterflies, width: 20, height: 15 },
     folder: FOLDER_STANDARD,
-    collapsedX: 425,
-    collapsedPagesX: [400, 412],
   },
   {
     id: 'moths',
@@ -110,8 +98,6 @@ export const CATEGORIES: Category[] = [
     tabPosition: { left: 787, top: 24 },
     badgeIcon: { src: badgeMoths, width: 20, height: 14 },
     folder: { src: folderMoths, width: 824, height: 1279, offsetX: -6 },
-    collapsedX: 459,
-    collapsedPagesX: [432, 443],
   },
   {
     id: 'frogs',
@@ -120,8 +106,6 @@ export const CATEGORIES: Category[] = [
     tabPosition: { left: 788, top: 22 },
     badgeIcon: { src: badgeFrogs, width: 20, height: 17 },
     folder: { ...FOLDER_STANDARD, offsetX: 3 },
-    collapsedX: 487,
-    collapsedPagesX: [465, 478],
   },
   {
     id: 'birds',
@@ -130,8 +114,6 @@ export const CATEGORIES: Category[] = [
     tabPosition: { left: 788, top: 24 },
     badgeIcon: { src: badgeBirds, width: 20, height: 15 },
     folder: FOLDER_STANDARD,
-    collapsedX: 519,
-    collapsedPagesX: [493, 507],
   },
   {
     id: 'flowers',
@@ -140,8 +122,6 @@ export const CATEGORIES: Category[] = [
     tabPosition: { left: 788, top: 19 },
     badgeIcon: { src: badgeFlowers, width: 16, height: 16 },
     folder: FOLDER_STANDARD,
-    collapsedX: 551,
-    collapsedPagesX: [527, 542],
   },
   {
     id: 'moss',
@@ -150,7 +130,5 @@ export const CATEGORIES: Category[] = [
     tabPosition: { left: 787, top: 19 },
     badgeIcon: { src: badgeMoss, width: 12, height: 17, inset: MOSS_INSET },
     folder: FOLDER_STANDARD,
-    collapsedX: 590,
-    collapsedPagesX: [570, 582],
   },
 ];

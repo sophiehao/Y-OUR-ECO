@@ -6,3 +6,51 @@
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
+
+/*
+ * Switching Default <-> Grid: the outgoing view fades and sinks slightly, then
+ * the incoming one rises in (the grid's pages one after another, see LogGrid).
+ * The wrapper sits above the background and below the nav (z-index 2000).
+ */
+.view {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+.view > * {
+  pointer-events: auto;
+}
+.view[data-view='default'] > * {
+  pointer-events: none;
+}
+.view[data-view='default'] {
+  animation: binder-in 560ms var(--ease-out) both;
+}
+.view[data-leaving] {
+  animation: view-out 200ms ease-in both;
+}
+.view[data-leaving] * {
+  pointer-events: none !important;
+}
+
+@keyframes binder-in {
+  from {
+    opacity: 0;
+    transform: translateY(80px);
+  }
+}
+
+@keyframes view-out {
+  to {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .view,
+  .view[data-leaving] {
+    animation: none;
+  }
+}

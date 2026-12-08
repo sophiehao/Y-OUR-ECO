@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { CATEGORIES } from '../data/categories';
 import type { LogEntry } from '../data/logs';
 import { Binder } from '../components/binder/Binder';
@@ -17,17 +17,33 @@ const readView = (): LogView => {
   }
 };
 
+/** How long the outgoing view takes to fade (matches .view[data-leaving]). */
+const EXIT_MS = 200;
+const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 /** The logging page (binoculars in the nav): every logged sighting, by folder. */
 export function LoggingPage() {
-  const [view, setViewState] = useState<LogView>(readView);
+  // `selected` follows the toggle at once; `shown` switches once the
+  // outgoing view has faded out, and the incoming one animates in.
+  const [selected, setSelected] = useState<LogView>(readView);
+  const [shown, setShown] = useState<LogView>(selected);
+  const switchTimer = useRef<number>();
+
   const setView = useCallback((next: LogView) => {
-    setViewState(next);
+    setSelected(next);
     try {
       sessionStorage.setItem(VIEW_KEY, next);
     } catch {
       // Storage can be unavailable (private mode); the choice just isn't remembered.
     }
+    window.clearTimeout(switchTimer.current);
+    switchTimer.current = window.setTimeout(
+      () => setShown(next),
+      prefersReducedMotion() ? 0 : EXIT_MS,
+    );
   }, []);
+  useEffect(() => () => window.clearTimeout(switchTimer.current), []);
+  const leaving = selected !== shown;
   const [openLog, setOpenLog] = useState<LogEntry | null>(null);
   const trigger = useRef<HTMLElement | null>(null);
 
@@ -45,12 +61,19 @@ export function LoggingPage() {
     <>
       <main>
         <h1 className={styles.srOnly}>Your logs</h1>
-        <LogToolbar view={view} onViewChange={setView} />
-        {view === 'default' ? (
-          <Binder frozen={openLog !== null} onOpenLog={handleOpen} />
-        ) : (
-          <LogGrid onOpenLog={handleOpen} />
-        )}
+        <LogToolbar view={selected} onViewChange={setView} />
+        <div
+          key={shown}
+          className={styles.view}
+          data-view={shown}
+          data-leaving={leaving || undefined}
+        >
+          {shown === 'default' ? (
+            <Binder frozen={openLog !== null || leaving} onOpenLog={handleOpen} />
+          ) : (
+            <LogGrid onOpenLog={handleOpen} />
+          )}
+        </div>
       </main>
 
       {openLog && (

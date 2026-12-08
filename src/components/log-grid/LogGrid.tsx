@@ -1,4 +1,4 @@
-import type { KeyboardEvent } from 'react';
+import type { CSSProperties, KeyboardEvent } from 'react';
 import { CATEGORIES } from '../../data/categories';
 import { logsByCategory, type LogEntry } from '../../data/logs';
 import { LogPage } from '../log-page/LogPage';
@@ -30,8 +30,8 @@ export function LogGrid({ onOpenLog }: LogGridProps) {
   return (
     <div className={styles.scroller}>
       <ul className={styles.grid} aria-label="All logs">
-        {ENTRIES.map(({ log, category }) => (
-          <li key={log.id} className={styles.cell}>
+        {ENTRIES.map(({ log, category }, i) => (
+          <li key={log.id} className={styles.cell} style={{ '--i': i } as CSSProperties}>
             {/* A div, not a <button>: the page inside has its own Edit button. */}
             <div
               role="button"

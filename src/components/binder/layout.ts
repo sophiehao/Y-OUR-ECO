@@ -10,6 +10,18 @@ export const DESIGN_HEIGHT = 1117;
 export const MIN_STAGE_WIDTH = 1150;
 /** Top edge of the folder stack in the design. */
 export const STACK_TOP = 272;
+/**
+ * Folders and pages are drawn this much larger than the design, once the
+ * stage is wide enough (BINDER_FULL_SCALE_WIDTH); narrower, it eases to 1.
+ */
+const BINDER_SCALE = 1.15;
+const BINDER_FULL_SCALE_WIDTH = 1500;
+
+/** Collapsed stack: first folder x, and the even step between folders. */
+const COLLAPSED_FIRST_X = 322;
+const COLLAPSED_STEP = (590 - 322) / 8;
+/** A page sits this far left of its own folder (front page, back page). */
+const COLLAPSED_PAGE_OFFSETS: [number, number] = [-25, -12];
 /** How far the folders run past the bottom of the screen, at the least. */
 const MIN_BLEED = 20;
 const FOLDER_HEIGHT = 1179;
@@ -34,13 +46,15 @@ const RIGHT_START_X = 499;
 const RIGHT_MARGIN = 30;
 const FOLDER_WIDTH = 820;
 const RIGHT_MAX_SPACING = 90;
-/** Tighter than this and the tabs behind the open folder are hard to hover. */
-const RIGHT_MIN_SPACING = 42;
+/** Tighter than this and the tabs behind the open folder are hard to read and hover. */
+const RIGHT_MIN_SPACING = 56;
 
 export interface CategoryLayout {
   folderX: number;
   /** [front page x, back page x] */
   pagesX: [number, number];
+  /** Pixels to hide on the left of each page [front, back], if any. */
+  clipLeft?: [number, number];
 }
 
 /**
@@ -48,8 +62,14 @@ export interface CategoryLayout {
  * the design has it; on a tall, narrow window the stack moves down so the
  * folders still run off the bottom of the screen instead of floating.
  */
-export function stackTop(height: number) {
-  return Math.max(STACK_TOP, height - FOLDER_HEIGHT + MIN_BLEED);
+export function stackTop(height: number, scale = 1) {
+  return Math.max(STACK_TOP, height - (FOLDER_HEIGHT - MIN_BLEED) * scale);
+}
+
+/** How much larger than the design the binder is drawn on a stage this wide. */
+export function binderScale(stageWidth: number) {
+  const t = (stageWidth - MIN_STAGE_WIDTH) / (BINDER_FULL_SCALE_WIDTH - MIN_STAGE_WIDTH);
+  return 1 + (BINDER_SCALE - 1) * Math.min(1, Math.max(0, t));
 }
 
 /**
@@ -62,12 +82,18 @@ export function layoutFor(open: number | null, width: number = DESIGN_WIDTH): Ca
   const centre = Math.max(0, (width - DESIGN_WIDTH) / 2);
 
   if (open === null) {
-    // The collapsed stack is centred in the design, so keep it centred.
+    // Evenly spaced, centred like the design's stack.
     const shift = (width - DESIGN_WIDTH) / 2;
-    return CATEGORIES.map((c) => ({
-      folderX: c.collapsedX + shift,
-      pagesX: [c.collapsedPagesX[0] + shift, c.collapsedPagesX[1] + shift],
-    }));
+    return CATEGORIES.map((_, i) => {
+      const folderX = COLLAPSED_FIRST_X + i * COLLAPSED_STEP + shift;
+      return {
+        folderX,
+        pagesX: [folderX + COLLAPSED_PAGE_OFFSETS[0], folderX + COLLAPSED_PAGE_OFFSETS[1]],
+        // The front folder has no folder in front of it to cover the strip of
+        // its pages that sits left of it, so clip that strip away.
+        clipLeft: i === 0 ? [-COLLAPSED_PAGE_OFFSETS[0], -COLLAPSED_PAGE_OFFSETS[1]] : undefined,
+      };
+    });
   }
 
   // Folders behind the open one spread out up to the right margin. On a
@@ -84,8 +110,9 @@ export function layoutFor(open: number | null, width: number = DESIGN_WIDTH): Ca
       : 0;
   const lastX = RIGHT_START_X + Math.max(0, behind - 1) * rightSpacing;
   const shift = centre + (behind > 0 ? Math.min(0, rightMaxX - lastX) : 0);
-  // Pages behind the open folder stay clear of the next folder's tab.
-  const rightPageOffset = Math.max(10, Math.min(47, rightSpacing - 43));
+  // Pages behind the open folder (back page 11px further right) end before
+  // the next folder's tab, which starts 783px into that folder.
+  const rightPageOffset = Math.min(47, rightSpacing + 783 - PAGE_WIDTH - 11 - 4);
 
   return CATEGORIES.map((_, i) => {
     let folderX: number;

@@ -13,7 +13,8 @@ interface LogToolbarProps {
 export function LogToolbar({ view, onViewChange }: LogToolbarProps) {
   return (
     <>
-      <div className={styles.toggle} role="group" aria-label="Layout">
+      <div className={styles.toggle} role="group" aria-label="Layout" data-view={view}>
+        <span className={styles.highlight} aria-hidden="true" />
         <button
           type="button"
           className={styles.option}

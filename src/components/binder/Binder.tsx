@@ -6,7 +6,7 @@ import { LogPage } from '../log-page/LogPage';
 import { ActivityCard } from './ActivityCard';
 import { Folder } from './Folder';
 import { useStageSize } from '../stage/Stage';
-import { layoutFor, stackTop, zFor } from './layout';
+import { binderScale, layoutFor, stackTop, zFor } from './layout';
 import styles from './Binder.module.css';
 
 /** Matches --dur-fan; tab hovers are ignored while folders are sliding. */
@@ -28,8 +28,12 @@ interface BinderProps {
 export function Binder({ frozen, onOpenLog }: BinderProps) {
   const [open, setOpen] = useState<number | null>(null);
   const stage = useStageSize();
-  const layout = useMemo(() => layoutFor(open, stage.width), [open, stage.width]);
-  const top = stackTop(stage.height);
+  // The binder is drawn larger than the design (see binderScale), so it lays
+  // itself out on a correspondingly narrower stage.
+  const scale = binderScale(stage.width);
+  const width = stage.width / scale;
+  const layout = useMemo(() => layoutFor(open, width), [open, width]);
+  const top = stackTop(stage.height, scale);
   const pages = useMemo(() => CATEGORIES.map((c) => logsByCategory(c.id)), []);
 
   // After a switch, ignore tabs until the slide settles, then ignore the tab
@@ -89,10 +93,15 @@ export function Binder({ frozen, onOpenLog }: BinderProps) {
       onPointerMove={handlePointerMove}
       onPointerLeave={() => !frozen && scheduleCollapse()}
       onBlur={handleBlur}
-      style={{ top }}
+      style={{
+        top,
+        width,
+        height: (stage.height - top) / scale,
+        transform: `scale(${scale})`,
+      }}
     >
       {CATEGORIES.map((category, i) => {
-        const { folderX, pagesX } = layout[i];
+        const { folderX, pagesX, clipLeft } = layout[i];
         const isOpen = open === i;
         const [front, back] = pages[i];
 
@@ -120,6 +129,7 @@ export function Binder({ frozen, onOpenLog }: BinderProps) {
               style={
                 {
                   '--x': `${pagesX[p]}px`,
+                  '--clip-left': `${clipLeft?.[p] ?? 0}px`,
                   zIndex: zFor(i, p === 0 ? 'front-page' : 'back-page'),
                 } as CSSProperties
               }

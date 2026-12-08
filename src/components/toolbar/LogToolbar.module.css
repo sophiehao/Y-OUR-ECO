@@ -12,24 +12,57 @@
   border-radius: 4px;
 }
 
+/*
+ * Fixed option widths (70 + 77 fill the 157px design width), so the selected
+ * highlight can slide between them instead of jumping.
+ */
 .option {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: center;
+  width: 77px;
   padding: 4px 12px;
-  border-radius: 2px;
+  border-radius: 3px;
   color: var(--color-placeholder);
   font-size: 14px;
   line-height: 1.5;
   white-space: nowrap;
+  transition: color 240ms var(--ease-out);
+}
+.option:first-child {
+  width: 70px;
 }
 .option[aria-pressed='true'] {
-  border-radius: 3px;
-  background: var(--color-neutral-lightest);
   color: var(--color-neutral-dark);
 }
-.option[aria-pressed='false'] {
+.option[aria-pressed='false']:hover {
+  color: var(--color-neutral-medium);
+}
+
+.highlight {
+  position: absolute;
+  left: 4px;
+  top: 4px;
+  bottom: 4px;
+  width: 70px;
+  border-radius: 3px;
+  background: var(--color-neutral-lightest);
+  transition:
+    transform 320ms var(--ease-out),
+    width 320ms var(--ease-out);
+}
+.toggle[data-view='grid'] .highlight {
   width: 77px;
+  transform: translateX(70px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .highlight,
+  .option {
+    transition: none;
+  }
 }
 
 .actions {
