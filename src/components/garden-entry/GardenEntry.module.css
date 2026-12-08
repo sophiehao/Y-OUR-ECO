@@ -221,6 +221,18 @@
 .preview[data-active] {
   border-color: var(--color-neutral-medium);
 }
+/* In a gallery of past entries (Support > View past memories / reflections). */
+.preview[data-gallery] {
+  position: relative;
+  z-index: auto;
+  flex: none;
+  animation: none;
+}
+/* Reflection cards there have 10px between the prompt and the written text. */
+.preview[data-gallery][data-kind='reflection'] .previewHead + .story {
+  margin-top: -6px; /* 16px body gap → 10px */
+}
+
 .srOnly {
   position: absolute;
   width: 1px;

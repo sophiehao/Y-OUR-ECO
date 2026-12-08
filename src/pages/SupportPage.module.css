@@ -1,0 +1,525 @@
+/* Support (Figma 728:4061). Positions are design pixels on the 1728-wide stage. */
+
+/* No z-index here, so the gallery pop-up (z 5000) can cover the nav (z 2000). */
+.page {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  background: var(--color-bg-light);
+  color: var(--color-black);
+}
+/* The page colour, over the shared meadow background's grain and fade (z 1–2). */
+.page::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: var(--color-bg-light);
+}
+/* Everything but the pop-up, on that same layer. */
+.content {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+}
+
+/* Leafy photo along the bottom, faded into the page colour at its top ("image 73"). */
+.background {
+  position: absolute;
+  z-index: 3;
+  left: -24px;
+  right: 0;
+  top: 611px;
+  height: 900px;
+  pointer-events: none;
+}
+.background img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.8;
+}
+.background::after {
+  content: '';
+  position: absolute;
+  inset: -2px 0 0; /* past the photo's top edge, so no seam shows when scaled */
+  background: linear-gradient(180deg, var(--color-bg-light) 12.5%, rgba(231, 226, 221, 0));
+}
+
+.subtitle {
+  position: absolute;
+  left: 50%;
+  top: 54px;
+  z-index: 2001; /* sits in the nav band */
+  transform: translateX(-50%);
+  margin: 0;
+  color: var(--color-neutral-medium);
+  font-family: var(--font-heading);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+/* ---- Support / News switch ("Logging toggle") ---- */
+.toggle {
+  position: absolute;
+  left: 27px;
+  top: 90px;
+  display: flex;
+  align-items: center;
+  padding: 4px;
+  border: 1px solid var(--color-neutral-light);
+  border-radius: 4px;
+}
+.option {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 12px;
+  border-radius: 3px;
+  color: var(--color-placeholder);
+  font-size: 14px;
+  line-height: 1.5;
+  white-space: nowrap;
+  transition:
+    color 240ms var(--ease-out),
+    background-color 240ms var(--ease-out);
+}
+.option:last-child {
+  width: 77px;
+}
+.option[aria-pressed='true'] {
+  background: var(--color-neutral-lightest);
+  color: var(--color-neutral-dark);
+}
+.option[aria-pressed='false']:hover {
+  color: var(--color-neutral-medium);
+}
+
+.placeholder {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  gap: 8px;
+  text-align: center;
+  pointer-events: none;
+}
+.placeholder h2 {
+  margin: 0;
+  color: var(--color-neutral-black);
+  font-family: var(--font-heading);
+  font-size: 32px;
+  font-weight: 400;
+}
+.placeholder p {
+  color: var(--color-neutral-medium);
+  font-size: 16px;
+}
+
+/* ---- Buttons ---- */
+.darkButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 220px;
+  padding: 8px 24px 8px 16px;
+  border: 1px solid var(--color-neutral-black);
+  background: var(--color-neutral-black);
+  color: var(--color-bg-light);
+  font-size: 14px;
+  line-height: 1.5;
+  white-space: nowrap;
+  transition: background-color var(--dur-lift) var(--ease-out);
+}
+.darkButton:hover {
+  background: var(--color-neutral-dark);
+}
+
+.pastButtons {
+  position: absolute;
+  left: 27px;
+  top: 154px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* ---- Habitat profile sentences ---- */
+.profile {
+  position: absolute;
+  left: 50%;
+  top: 147px;
+  display: flex;
+  align-items: flex-start;
+  gap: 46px;
+  transform: translateX(-50%);
+}
+.sentences {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 699px;
+}
+.line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.lineWide {
+  gap: 28px;
+}
+.habitatType {
+  gap: 12px;
+}
+.found {
+  gap: 14px;
+}
+.mono {
+  font-family: var(--font-mono);
+  font-size: 18px;
+  line-height: 1;
+  white-space: pre;
+}
+.locationLabel {
+  width: 164px;
+}
+
+.tag {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 2px;
+  background: var(--color-neutral-lightest);
+  font-size: 14px;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.location {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 8px 16px 8px 12px;
+  border: 1px solid var(--color-neutral-light);
+  border-radius: 2px;
+  color: var(--color-neutral-black);
+  font-size: 14px;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 82px;
+  height: 39px;
+  border: 1px solid var(--color-neutral-light);
+  border-radius: 4px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.edit {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 12px;
+  border: 1px solid var(--color-neutral-light);
+  border-radius: 2px;
+  color: var(--color-neutral-dark);
+  font-size: 12px;
+  line-height: 1.5;
+  transition: background-color var(--dur-lift) var(--ease-out);
+}
+.edit:hover {
+  background: var(--color-neutral-lightest);
+}
+
+/* ---- The two clipped sheets, each over a tilted sheet behind ---- */
+.sheets {
+  position: absolute;
+  left: calc(50% - 25.92px);
+  top: 386px;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  transform: translateX(-50%);
+}
+.stack {
+  position: relative;
+  flex: none;
+  width: 556.108px;
+  height: 520px;
+}
+.stackTips {
+  width: 554.046px;
+  height: 519px;
+}
+.backSheet {
+  position: absolute;
+  left: 12.554px;
+  top: 14.283px;
+  width: 531px;
+  height: 470px;
+  border: 1px solid var(--color-neutral-light);
+  border-radius: 8px;
+  background: var(--color-neutral-lightest);
+  transform: rotate(-3.16deg);
+}
+.stackTips .backSheet {
+  left: 28.568px;
+  top: 13.784px;
+  width: 512.91px;
+}
+.sheet {
+  position: absolute;
+  left: 6px;
+  top: 15px;
+  width: 529px;
+  height: 505px;
+  overflow: clip;
+  border: 1px solid var(--color-neutral-medium);
+  border-radius: 8px;
+  background: var(--color-bg-light);
+}
+.stackTips .sheet {
+  left: 0;
+  top: 14px;
+}
+.paperclip {
+  position: absolute;
+  left: 468px;
+  top: -1px;
+}
+
+.eyebrow {
+  color: var(--color-neutral-medium);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* Native plant recommendations */
+.sheet > .eyebrow {
+  position: absolute;
+  left: 30px;
+  top: 18px;
+}
+.sheetTitle {
+  position: absolute;
+  left: 30px;
+  top: 44px;
+  margin: 0;
+  color: var(--color-neutral-black);
+  font-family: var(--font-mono);
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1;
+  white-space: nowrap;
+}
+.plants {
+  position: absolute;
+  left: 18px;
+  top: 89px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 477px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.plant {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 10px;
+  border: 1px solid var(--color-neutral-light);
+  border-radius: 4px;
+}
+.check {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  border: 1px solid var(--color-neutral-medium);
+  border-radius: 0;
+  background: transparent;
+  appearance: none;
+  cursor: pointer;
+}
+.check:checked {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%23e7e2dd' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+      center / 14px no-repeat,
+    var(--color-neutral-black);
+  border-color: var(--color-neutral-black);
+}
+.plantPhoto {
+  flex: none;
+  width: 89px;
+  height: 89px;
+  border: 1px solid var(--color-neutral-light);
+  border-radius: 4px;
+  object-fit: cover;
+}
+.plantText {
+  flex: 1;
+  min-width: 0;
+}
+.plantNameRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.plantName {
+  margin: 0;
+  color: var(--color-neutral-black);
+  font-family: var(--font-heading);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.flowerTime {
+  color: var(--color-neutral-medium);
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: pre;
+}
+.scientific {
+  margin-top: 2px;
+  color: var(--color-neutral-medium);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.attracts {
+  margin-top: 4px;
+  color: var(--color-neutral-dark);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* Habitat tips */
+.tipsContent {
+  position: absolute;
+  left: 21px;
+  top: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 463px;
+}
+.moreOf {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.sheetTitleInline {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1;
+  white-space: nowrap;
+}
+.tips {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 448px;
+  font-size: 14px;
+}
+.tip {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.tip + .tip {
+  gap: 17px;
+  width: 401px;
+}
+.bullets {
+  margin: 0;
+  padding: 0 0 0 21px;
+  list-style: disc;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.tipDetails {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 20px;
+  color: var(--color-neutral-medium);
+  line-height: 1.5;
+}
+
+.avoid {
+  padding: 10px 20px;
+  border: 1px solid var(--color-neutral-light);
+  border-radius: 4px;
+}
+.avoidHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.avoidLabel {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.avoidCaret {
+  transform: rotate(-90deg);
+  transition: transform var(--dur-lift) var(--ease-out);
+}
+.avoid[data-open] .avoidCaret {
+  transform: none;
+}
+.avoidList {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 14px;
+}
+.avoidList[hidden] {
+  display: none;
+}
+
+/* ---- Right column ---- */
+.side {
+  position: absolute;
+  right: 31px;
+  top: 147px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 262px;
+}
+.sideCard {
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+  padding: 24px 20px;
+  border: 1px solid var(--color-neutral-light);
+  background: var(--color-bg-light);
+}
+.sideText {
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .option,
+  .avoidCaret {
+    transition: none;
+  }
+}

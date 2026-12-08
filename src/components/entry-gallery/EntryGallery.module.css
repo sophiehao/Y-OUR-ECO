@@ -1,0 +1,95 @@
+/*
+ * Past memories / reflections (Figma 958:5391, 958:5174). Design pixels on the
+ * 1728-wide stage: a 1389px sheet centered over the dimmed page, scrolling
+ * when there are more cards than fit.
+ */
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 5000; /* above the nav (2000) */
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--color-overlay);
+  animation: fade-in var(--dur-lift) var(--ease-out);
+}
+
+.dialog {
+  position: relative;
+  width: 1389px;
+  margin: 114px auto 64px;
+  padding: 33px 0 24px;
+  border: 1px solid var(--color-neutral-light);
+  border-radius: 8px;
+  background: var(--color-bg-light);
+  animation: rise var(--dur-fan) var(--ease-out);
+}
+.dialog[data-kind='reflection'] {
+  margin-top: 110px;
+}
+
+.title {
+  margin: 0;
+  color: var(--color-black);
+  font-family: var(--font-mono);
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1;
+  text-align: center;
+}
+
+/* Three 440px cards per row. */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 440px);
+  align-items: start;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 69px; /* cards start 120px below the sheet's top */
+}
+.dialog[data-kind='reflection'] .grid {
+  column-gap: 10px;
+  row-gap: 12px;
+  margin-top: 57px; /* 108px */
+}
+
+/* Round × just outside the sheet's top-right corner. */
+.close {
+  position: absolute;
+  left: calc(100% + 18.5px);
+  top: 10px;
+  display: flex;
+  align-items: flex-start;
+  width: 50px;
+  padding: 16px;
+  border: 1px solid var(--color-neutral-white);
+  border-radius: 34.5px;
+  background: linear-gradient(180deg, var(--color-bg-light) 42.788%, rgba(255, 255, 255, 0) 134.85%);
+  transition: transform 160ms var(--ease-out);
+}
+.dialog[data-kind='reflection'] .close {
+  left: calc(100% + 19.5px);
+  top: 29px;
+}
+.close:hover {
+  transform: scale(1.05);
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .overlay,
+  .dialog {
+    animation: none;
+  }
+}

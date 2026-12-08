@@ -4,6 +4,7 @@ import { useNavSection } from './components/navigation/useNavSection';
 import { Stage } from './components/stage/Stage';
 import { HomePage } from './pages/HomePage';
 import { LoggingPage } from './pages/LoggingPage';
+import { SupportPage } from './pages/SupportPage';
 import styles from './App.module.css';
 import backgroundImage from './assets/ui/background.png';
 
@@ -38,8 +39,10 @@ export function App() {
         <HomePage nudgesOpen={nudgesOpen} onCloseNudges={closeNudges} />
       ) : section === 'logging' ? (
         <LoggingPage />
+      ) : section === 'community' ? (
+        <SupportPage />
       ) : (
-        // Only Home and Logging are designed so far.
+        // Map and Profile aren't designed yet.
         <main className={styles.placeholder}>
           <h1>{TITLES[section]}</h1>
           <p>This page hasn't been built yet.</p>

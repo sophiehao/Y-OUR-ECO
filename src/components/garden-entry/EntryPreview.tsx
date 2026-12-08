@@ -12,10 +12,17 @@ interface EntryPreviewProps {
   onFind?: () => void;
   /** In the sidebar: this entry's plant is the one zoomed to. */
   active?: boolean;
+  /** In a gallery of past entries: sits in the layout, with no view button. */
+  gallery?: boolean;
+  /** Tag text in place of the type name, e.g. "Reflection #3". */
+  tag?: string;
 }
 
 /** The longer preview shown beside a plant after clicking it (Figma "Preview"). */
-export const EntryPreview = forwardRef<HTMLElement, EntryPreviewProps>(function EntryPreview({ item, onView, onFind, active }, ref) {
+export const EntryPreview = forwardRef<HTMLElement, EntryPreviewProps>(function EntryPreview(
+  { item, onView, onFind, active, gallery, tag },
+  ref,
+) {
   const label = KIND_LABEL[item.kind];
   return (
     <section
@@ -24,9 +31,10 @@ export const EntryPreview = forwardRef<HTMLElement, EntryPreviewProps>(function 
       data-kind={item.kind}
       data-findable={onFind ? '' : undefined}
       data-active={active ? '' : undefined}
-      aria-label={`${label} preview`}
+      data-gallery={gallery ? '' : undefined}
+      aria-label={tag ?? `${label} preview`}
       aria-current={active || undefined}
-      tabIndex={-1}
+      tabIndex={gallery ? undefined : -1}
       onClick={onFind}
     >
       {onFind && (
@@ -36,7 +44,7 @@ export const EntryPreview = forwardRef<HTMLElement, EntryPreviewProps>(function 
       )}
       <div className={styles.previewBody}>
         <div className={styles.previewHead}>
-          <EntryHeader kind={item.kind} date={item.entry.date} time={item.entry.time} />
+          <EntryHeader kind={item.kind} date={item.entry.date} time={item.entry.time} label={tag} />
           {item.kind === 'log' ? (
             <div className={styles.logTitleRow}>
               <div className={styles.logNames}>
@@ -92,16 +100,18 @@ export const EntryPreview = forwardRef<HTMLElement, EntryPreviewProps>(function 
         )}
       </div>
 
-      <button
-        type="button"
-        className={styles.viewButton}
-        onClick={(e) => {
-          e.stopPropagation();
-          onView?.();
-        }}
-      >
-        View {label.toLowerCase()}
-      </button>
+      {!gallery && (
+        <button
+          type="button"
+          className={styles.viewButton}
+          onClick={(e) => {
+            e.stopPropagation();
+            onView?.();
+          }}
+        >
+          View {label.toLowerCase()}
+        </button>
+      )}
     </section>
   );
 });

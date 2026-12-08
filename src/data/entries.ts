@@ -110,7 +110,7 @@ export interface ListedEntry {
 }
 
 /** "3/26/2026" + "5:42 PM EST" -> a sortable timestamp (time zone ignored). */
-function timestamp(date: string, time: string) {
+export function timestamp(date: string, time: string) {
   const [m, d, y] = date.split('/').map(Number);
   const t = time.match(/(\d+):(\d+)\s*(AM|PM)/i);
   let h = t ? Number(t[1]) % 12 : 0;

@@ -7,10 +7,21 @@ import styles from './GardenEntry.module.css';
 export const KIND_LABEL = { log: 'Log', memory: 'Memory', reflection: 'Reflection' } as const;
 
 /** Header row shared by tooltips and previews: type tag, then date • time. */
-export function EntryHeader({ kind, date, time }: { kind: keyof typeof KIND_LABEL; date: string; time: string }) {
+export function EntryHeader({
+  kind,
+  date,
+  time,
+  label,
+}: {
+  kind: keyof typeof KIND_LABEL;
+  date: string;
+  time: string;
+  /** Tag text in place of the type name, e.g. "Reflection #3". */
+  label?: string;
+}) {
   return (
     <div className={styles.header}>
-      <span className={styles.tag}>{KIND_LABEL[kind]}</span>
+      <span className={styles.tag}>{label ?? KIND_LABEL[kind]}</span>
       <span className={styles.when}>
         <span>{date}</span>
         <img src={dot} alt="" width={6} height={6} />
