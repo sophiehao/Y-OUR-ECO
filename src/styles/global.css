@@ -1,0 +1,81 @@
+@import './fonts.css';
+
+/* Design tokens from the Y(OUR) ECO Figma file. */
+:root {
+  /* Color */
+  --color-bg-light: #e7e2dd;
+  --color-neutral-lightest: #ddd7d1;
+  --color-neutral-light: #c3bbb3;
+  --color-neutral-medium: #988f87;
+  --color-neutral-dark: #2a1f14;
+  --color-neutral-black: #2f2f2f;
+  --color-neutral-white: #ffffff;
+  --color-placeholder: #aaaaaa;
+  --color-card: #5d5d5d;
+  --color-overlay: rgba(47, 47, 47, 0.75);
+
+  /* Type */
+  --font-body: 'YE Favorit', system-ui, sans-serif;
+  --font-mono: 'YE Synt Mono', ui-monospace, monospace;
+  --font-heading: 'YE Biolinum', Georgia, serif;
+  --font-display: 'Scatterplot VF', 'YE Synt Mono', serif;
+
+  --tracking-body: -0.011em; /* Figma letter-spacing -1.1% */
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 0.8, 0.24, 1);
+  --dur-fan: 520ms;
+  --dur-lift: 260ms;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  height: 100%;
+}
+
+body {
+  background: var(--color-bg-light);
+  color: var(--color-neutral-black);
+  font-family: var(--font-body);
+  letter-spacing: var(--tracking-body);
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+button {
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+img {
+  display: block;
+}
+
+p {
+  margin: 0;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-neutral-medium);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fan: 0ms;
+    --dur-lift: 0ms;
+  }
+}

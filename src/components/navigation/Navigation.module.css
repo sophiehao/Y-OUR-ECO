@@ -1,0 +1,90 @@
+.nav {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 2000;
+  width: 100%;
+  height: 83px;
+  background: linear-gradient(to top, rgba(239, 236, 231, 0), var(--color-bg-light) 87.977%);
+}
+
+.glass {
+  border: 1px solid var(--color-neutral-white);
+  border-radius: 4px;
+  background: linear-gradient(180deg, #efece7 15.865%, rgba(255, 255, 255, 0.3));
+}
+
+.iconBar {
+  composes: glass;
+  position: absolute;
+  left: 27px;
+  top: 23px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 10px;
+}
+
+.sections {
+  display: flex;
+  align-items: center;
+  gap: 17px;
+}
+
+.iconLink {
+  position: relative;
+  display: block;
+  border-radius: 2px;
+}
+/* Selected item: a 28px rounded square behind the 24px icon (Figma "Species Icons"). */
+.iconLink::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 28px;
+  height: 28px;
+  margin: -14px 0 0 -14px;
+  border-radius: 4px;
+  background: var(--color-neutral-lightest);
+  opacity: 0;
+  transition: opacity 160ms var(--ease-out);
+}
+.iconLink:not([data-selected]):hover::before {
+  opacity: 0.5;
+}
+.iconLink[data-selected]::before {
+  opacity: 1;
+}
+.iconLink img {
+  position: relative;
+  display: block;
+}
+
+.wordmark {
+  position: absolute;
+  left: 50%;
+  top: 20px;
+  color: var(--color-neutral-black);
+  font-family: var(--font-display);
+  font-size: 20px;
+  line-height: 1.5;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.checkIn {
+  composes: glass;
+  position: absolute;
+  /* Pinned to the right edge (69px in from it in the 1728px design). */
+  left: calc(100% - 69px);
+  top: 23px;
+  display: flex;
+  padding: 6px;
+}
+
+.dot {
+  position: absolute;
+  left: 23px;
+  top: 6px;
+}

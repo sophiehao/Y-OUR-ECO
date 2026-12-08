@@ -1,0 +1,53 @@
+/* Log home interaction 3: page at (454, 141), × at (1303, 130). */
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 5000;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--color-overlay);
+  animation: fade-in var(--dur-lift) var(--ease-out);
+}
+
+.dialog {
+  position: relative;
+  width: 821px;
+  margin: 141px auto 64px;
+  animation: rise var(--dur-fan) var(--ease-out);
+}
+
+.close {
+  position: absolute;
+  left: 849px;
+  top: -11px;
+  display: flex;
+  align-items: flex-start;
+  padding: 16px;
+  border: 1px solid var(--color-neutral-white);
+  border-radius: 34.5px;
+  background: linear-gradient(180deg, var(--color-bg-light) 42.788%, rgba(255, 255, 255, 0) 134.85%);
+  transition: transform 160ms var(--ease-out);
+}
+.close:hover {
+  transform: scale(1.05);
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .overlay,
+  .dialog {
+    animation: none;
+  }
+}

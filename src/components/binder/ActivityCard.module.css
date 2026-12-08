@@ -1,0 +1,151 @@
+/* All positions are relative to the Fireflies folder (Figma "Frame 258"). */
+.tilt {
+  position: absolute;
+  left: 218px;
+  top: 29px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 490.268px;
+  height: 490.672px;
+  pointer-events: none;
+}
+
+.card {
+  position: relative;
+  flex: none;
+  width: 474px;
+  height: 474.418px;
+  overflow: hidden;
+  background: var(--color-card);
+  color: var(--color-neutral-white);
+  transform: rotate(-2deg);
+}
+
+.inner {
+  position: absolute;
+  left: 35.26px;
+  top: 21.77px;
+  display: flex;
+  flex-direction: column;
+  gap: 46px;
+  width: 403px;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 32px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+.table {
+  position: relative;
+  height: 298.092px;
+  overflow: hidden;
+  border: 1px solid var(--color-neutral-medium);
+}
+
+.headRow {
+  position: absolute;
+  left: 50%;
+  top: -1px;
+  width: 403px;
+  height: 48px;
+  overflow: hidden;
+  border: 1px solid var(--color-neutral-medium);
+  transform: translateX(-50%);
+}
+.headCells {
+  position: absolute;
+  left: 19.29px;
+  top: 11.53px;
+  display: flex;
+  justify-content: space-between;
+  width: 253.325px;
+}
+
+.headCells,
+.startedRow {
+  font-family: var(--font-heading);
+  font-size: 16px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.group {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  white-space: nowrap;
+}
+.groupOne {
+  left: 25.42px;
+  top: 65.01px;
+  width: 285.232px;
+}
+.groupTwo {
+  left: 25.91px;
+  top: 157.02px;
+  width: 242px;
+}
+
+.row,
+.startedRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.row dt {
+  font-family: var(--font-heading);
+  font-size: 16px;
+  line-height: 1.2;
+}
+.row dd {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 18px;
+  line-height: 1.5;
+  letter-spacing: 0;
+}
+
+.startedRow {
+  position: absolute;
+  left: 26.26px;
+  top: 253.02px;
+  width: 268px;
+  margin: 0;
+}
+.startedRow dd {
+  margin: 0;
+}
+
+.ruleOne,
+.ruleTwo {
+  position: absolute;
+  max-width: none;
+}
+.ruleOne {
+  left: -4.14px;
+  top: 146.52px;
+}
+.ruleTwo {
+  left: -7.17px;
+  top: 233.47px;
+}
+
+.ruleColumn {
+  position: absolute;
+  left: 241.6px;
+  top: 115.98px;
+}
+
+.paperclip {
+  position: absolute;
+  left: 540px;
+  top: 0;
+  pointer-events: none;
+}

@@ -1,0 +1,64 @@
+.toggle {
+  position: absolute;
+  left: 33px;
+  top: 90px;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  width: 157px;
+  padding: 4px;
+  overflow: hidden;
+  border: 1px solid var(--color-neutral-light);
+  border-radius: 4px;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 12px;
+  border-radius: 2px;
+  color: var(--color-placeholder);
+  font-size: 14px;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.option[aria-pressed='true'] {
+  border-radius: 3px;
+  background: var(--color-neutral-lightest);
+  color: var(--color-neutral-dark);
+}
+.option[aria-pressed='false'] {
+  width: 77px;
+}
+
+.actions {
+  position: absolute;
+  /* Pinned to the right edge (404px in from it in the 1728px design). */
+  left: calc(100% - 404px);
+  top: 92px;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  gap: 19px;
+}
+
+.button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 8px 24px 8px 16px;
+  border: 1px solid var(--color-neutral-black);
+  font-size: 14px;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.primary {
+  background: var(--color-neutral-black);
+  color: var(--color-neutral-white);
+}
+.secondary {
+  background: var(--color-bg-light);
+  color: var(--color-neutral-black);
+}

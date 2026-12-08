@@ -1,0 +1,98 @@
+/* The binder fills the stage; only folders and pages take pointer events. */
+.binder {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* ---- Folders ---- */
+.folder {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 820px;
+  transform: translateX(var(--x));
+  transition: transform var(--dur-fan) var(--ease-out);
+  will-change: transform;
+}
+
+.folderArt {
+  position: absolute;
+  top: 0;
+  max-width: none;
+  pointer-events: none;
+}
+
+.folderBody {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 794px;
+  height: 100%;
+  pointer-events: auto;
+}
+
+.folderTab {
+  position: absolute;
+  left: 783px;
+  top: 0;
+  width: 37px;
+  height: 280px;
+  pointer-events: auto;
+  cursor: pointer;
+}
+.folderTab:focus-visible {
+  outline-offset: -4px;
+}
+
+.tabLabel {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  width: 26px;
+  pointer-events: none;
+}
+.tabText {
+  height: 104px;
+  color: var(--color-bg-light);
+  font-size: 14px;
+  line-height: 1.5;
+  white-space: nowrap;
+  writing-mode: vertical-rl;
+}
+
+/* ---- Pages ---- */
+/* Outer element slides with the fan; the inner one lifts on hover. */
+.page {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: auto;
+  transform: translateX(var(--x));
+  transition: transform var(--dur-fan) var(--ease-out);
+  will-change: transform;
+}
+
+.lift {
+  transition: transform var(--dur-lift) var(--ease-out);
+}
+
+.page[data-active] {
+  cursor: pointer;
+}
+
+.page[data-active]:hover .lift,
+.page[data-active]:focus-visible .lift {
+  transform: translateY(-100px);
+}
+
+.page:focus-visible {
+  outline: none;
+}
+.page:focus-visible .lift {
+  outline: 2px solid var(--color-neutral-medium);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
