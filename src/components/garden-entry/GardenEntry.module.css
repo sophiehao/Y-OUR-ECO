@@ -1,0 +1,224 @@
+/* Home garden tooltips and previews (Figma Home > Micro Interactions, Preview). */
+
+/* ---- shared ---- */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+.tag {
+  padding: 4px 8px;
+  border: 1px solid var(--color-neutral-medium);
+  border-radius: 2px;
+  color: var(--color-neutral-medium);
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.when {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-neutral-black);
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.title,
+.prompt {
+  margin: 0;
+  color: var(--color-neutral-black);
+  font-family: var(--font-heading);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.2;
+}
+.darken {
+  filter: brightness(0);
+}
+
+/* ---- tooltip (257px wide) ---- */
+.tooltip {
+  position: absolute;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 257px;
+  padding: 12px 12px 16px;
+  border: 1px solid var(--color-neutral-medium);
+  border-radius: 8px;
+  background: var(--color-bg-light);
+  pointer-events: none;
+  animation: tip-in 140ms var(--ease-out) both;
+}
+.tipRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+.tipSpecies {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.tipSpecies .title {
+  white-space: nowrap;
+}
+
+@keyframes tip-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+/* ---- preview (440px wide) ---- */
+.preview {
+  position: absolute;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 440px;
+  padding: 24px;
+  overflow: hidden;
+  border: 1px solid var(--color-neutral-light);
+  border-radius: 8px;
+  background: linear-gradient(180deg, #efece7 9.135%, rgba(255, 255, 255, 0.2));
+  animation: preview-in var(--dur-lift) var(--ease-out) both;
+  animation-delay: 300ms; /* lands as the zoom settles */
+}
+.preview:focus {
+  outline: none;
+}
+/* The log card is a fixed 468px tall with the button pinned to the bottom. */
+.preview[data-kind='log'] {
+  height: 468px;
+  justify-content: space-between;
+}
+.previewBody {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.previewHead {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.preview[data-kind='log'] .previewHead {
+  gap: 10px;
+}
+
+.logTitleRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  height: 36px;
+}
+.logNames {
+  min-width: 0;
+}
+.commonName {
+  margin: 0;
+  color: var(--color-neutral-black);
+  font-family: var(--font-mono);
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1;
+}
+.scientific {
+  color: var(--color-neutral-medium);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.location {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  color: var(--color-neutral-black);
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.story {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+.text {
+  color: var(--color-neutral-black);
+  font-size: 14px;
+  line-height: 1.5;
+  /* Longer entries are cut to the space the card has. */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 6;
+  overflow: hidden;
+}
+.preview[data-kind='log'] .text {
+  -webkit-line-clamp: 5;
+}
+/* Photo with rounded bottom corners and a soft, feathered top edge. */
+.photo {
+  position: relative;
+  height: 130px;
+  overflow: hidden;
+  border-radius: 0 0 46px 46px;
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 38%);
+  mask-image: linear-gradient(180deg, transparent, #000 38%);
+}
+.photoCover {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.photoCrop {
+  position: absolute;
+  max-width: none;
+}
+
+.colors {
+  position: relative;
+  height: 206px;
+  overflow: hidden;
+}
+.swatch {
+  position: absolute;
+  border-radius: 50%;
+}
+
+.viewButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 8px 24px 8px 16px;
+  border: 1px solid var(--color-neutral-black);
+  background: var(--color-neutral-black);
+  color: var(--color-neutral-white);
+  font-size: 14px;
+  line-height: 1.5;
+  white-space: nowrap;
+  transition: background-color var(--dur-lift) var(--ease-out);
+}
+.viewButton:hover {
+  background: var(--color-neutral-dark);
+}
+
+@keyframes preview-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tooltip,
+  .preview {
+    animation: none;
+  }
+}

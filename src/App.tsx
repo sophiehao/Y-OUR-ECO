@@ -1,6 +1,7 @@
 import { Navigation, type NavSection } from './components/navigation/Navigation';
 import { useNavSection } from './components/navigation/useNavSection';
 import { Stage } from './components/stage/Stage';
+import { HomePage } from './pages/HomePage';
 import { LoggingPage } from './pages/LoggingPage';
 import styles from './App.module.css';
 import backgroundImage from './assets/ui/background.png';
@@ -25,10 +26,12 @@ export function App() {
 
       <Navigation current={section} onSelect={selectSection} />
 
-      {section === 'logging' ? (
+      {section === 'home' ? (
+        <HomePage />
+      ) : section === 'logging' ? (
         <LoggingPage />
       ) : (
-        // Only the logging page is designed so far.
+        // Only Home and Logging are designed so far.
         <main className={styles.placeholder}>
           <h1>{TITLES[section]}</h1>
           <p>This page hasn't been built yet.</p>

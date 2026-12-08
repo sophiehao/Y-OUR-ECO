@@ -13,6 +13,9 @@
   --color-placeholder: #aaaaaa;
   --color-card: #5d5d5d;
   --color-overlay: rgba(47, 47, 47, 0.75);
+  /* Home gradient behind the 3D garden */
+  --color-meadow-light: #deffaf;
+  --color-night: #17192a;
 
   /* Type */
   --font-body: 'YE Favorit', system-ui, sans-serif;

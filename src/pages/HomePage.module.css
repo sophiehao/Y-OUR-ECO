@@ -1,0 +1,181 @@
+/* Home (Figma 728:3811). Positions are design pixels on the 1728-wide stage. */
+.home {
+  position: absolute;
+  inset: 0;
+  z-index: 3; /* above the shared meadow background, below the nav (2000) */
+  overflow: hidden;
+  background: var(--color-bg-light);
+}
+
+/* Dark gradient behind the garden: blurred, turned 179.7deg (Figma 728:3812). */
+.gradient {
+  position: absolute;
+  left: -40.12px;
+  top: 85.65px;
+  width: 1921.439px;
+  height: 1078.228px;
+  /* Stretch with the stage when the window is wider than the design frame. */
+  min-width: calc(100% + 80px);
+  background-image: linear-gradient(
+    -0.206deg,
+    var(--color-meadow-light) 0.318%,
+    var(--color-night) 24.596%
+  );
+  filter: blur(50px);
+  transform: rotate(179.7deg);
+  pointer-events: none;
+}
+
+/* Live 3D garden, drawn over the gradient on a clear canvas. */
+.scene {
+  position: absolute;
+  inset: 0;
+  cursor: grab;
+}
+.scene:active {
+  cursor: grabbing;
+}
+
+/* The Figma nav band is 211px tall; it fades the far plants into the page colour. */
+.topFade {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 211px;
+  background: linear-gradient(to top, rgba(239, 236, 231, 0), var(--color-bg-light) 87.977%);
+  pointer-events: none;
+}
+
+.subtitle {
+  position: absolute;
+  left: 50%;
+  top: 54px;
+  z-index: 2001; /* sits in the nav band */
+  transform: translateX(-50%);
+  margin: 0;
+  color: var(--color-neutral-medium);
+  font-family: var(--font-heading);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.2;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/*
+ * Open / Cluster toggle (Figma "Logging toggle" 819:3287). Same size and type as
+ * the Logging page's Default / Grid toggle (LogToolbar), in the Home colours.
+ */
+.toggle {
+  position: absolute;
+  left: 27px;
+  top: 90px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  width: 157px;
+  padding: 4px;
+  overflow: hidden;
+  border: 1px solid var(--color-neutral-white);
+  border-radius: 4px;
+  background: linear-gradient(180deg, #efece7 15.865%, rgba(255, 255, 255, 0.3));
+}
+.option {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 77px;
+  padding: 4px 12px;
+  border-radius: 3px;
+  color: var(--color-placeholder);
+  font-size: 14px;
+  line-height: 1.5;
+  white-space: nowrap;
+  transition: color 240ms var(--ease-out);
+}
+.option:first-child {
+  width: 70px;
+}
+.option[aria-pressed='true'] {
+  color: var(--color-neutral-dark);
+}
+.option[aria-pressed='false']:hover {
+  color: var(--color-neutral-medium);
+}
+.highlight {
+  position: absolute;
+  left: 4px;
+  top: 4px;
+  bottom: 4px;
+  width: 70px;
+  border: 1px solid var(--color-neutral-light);
+  border-radius: 3px;
+  background: var(--color-bg-light);
+  transition:
+    transform 320ms var(--ease-out),
+    width 320ms var(--ease-out);
+}
+.toggle[data-view='sphere'] .highlight {
+  width: 77px;
+  transform: translateX(70px);
+}
+
+/* Right-edge tab (Figma 925:29039), pinned to the stage's right edge. */
+.sideTab {
+  position: absolute;
+  right: 12px;
+  top: 534px;
+  z-index: 10;
+  padding: 12px 8px;
+  border: 1px solid var(--color-neutral-light);
+  border-radius: 4px;
+  background: var(--color-bg-light);
+}
+
+/* Legend, collapsed (Figma 934:29670). */
+.legend {
+  position: absolute;
+  left: 27px;
+  top: 1024px;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 12px 16px;
+  border: 1px solid var(--color-neutral-light);
+  border-radius: 4px;
+  background: var(--color-bg-light);
+}
+.legendHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.legendTitle {
+  color: #000;
+  font-family: var(--font-heading);
+  font-size: 16px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.legendCount {
+  margin-left: 4px; /* 8px gap, less the space character */
+  color: var(--color-neutral-medium);
+}
+.legendRule {
+  height: 1px;
+}
+
+/* Preview beside the zoomed-in plant, which sits at the centre (Figma "Up close" 942:32290). */
+.previewSlot {
+  position: absolute;
+  left: calc(50% + 126px);
+  top: 444px;
+  z-index: 20;
+}
+.previewSlot > * {
+  position: relative;
+}

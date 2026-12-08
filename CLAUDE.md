@@ -90,7 +90,7 @@ Key elements to keep:
   **Terrain** (an expansive flat landscape with a central forest, smaller
   patches and sparse outskirts, fading into the horizon with fog).
 - **Surface web:** a lacy, connected web shell with irregular holes partly
-  covering the surface. Default color `#2A3340`.
+  covering the surface. Default color `#689284` (R104 G146 B132).
 - **Particles:** tiny drifting particles (`#B9B2AA`) that get pushed aside by
   the cursor and float back.
 - **Motion:** slow auto-rotation. The user can drag to rotate. In Terrain the
@@ -100,7 +100,7 @@ Key elements to keep:
   asks for them.
 
 Plant colors (6, each plant takes one at random, weighted):
-`#5EDA1A` `#86A927` `#FFA857` `#A78DFF` `#45D7FF` `#F6D0A9`
+`#4BD600` `#99D100` `#407D5D` `#14A800` `#1A9900` `#F6D0A9`
 
 In the real platform, the sliders that set plant counts are replaced by real
 entries.
@@ -116,7 +116,7 @@ entries.
 Sophie will attach designs and images for the home page. Follow them closely:
 layout, type, spacing and color come from her designs (the 1728px-wide Figma
 frame), not from defaults. The step-by-step task brief for building Home is
-`../home-brief.md`, one folder up from this repo.
+`docs/home-brief.md` in this repo.
 
 - The 3D ecosystem is the centerpiece of the home page.
 - Build it as `src/pages/HomePage.tsx` (+ `HomePage.module.css`) in place of

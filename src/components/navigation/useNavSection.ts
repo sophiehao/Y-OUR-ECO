@@ -2,8 +2,8 @@ import { useCallback, useEffect, useState } from 'react';
 import type { NavSection } from './Navigation';
 
 const SECTIONS: NavSection[] = ['home', 'logging', 'community', 'map', 'profile'];
-/** The logging page is the only one built so far, so it is the fallback. */
-const DEFAULT_SECTION: NavSection = 'logging';
+/** Home is the landing page. */
+const DEFAULT_SECTION: NavSection = 'home';
 
 const fromHash = (): NavSection => {
   const id = window.location.hash.slice(1);
