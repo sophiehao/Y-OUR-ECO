@@ -18,6 +18,9 @@ const readView = (): LogView => {
   }
 };
 
+/** React 18 has no typed `inert` prop. */
+const INERT = { inert: '' } as object;
+
 /** How long the outgoing view takes to fade (matches .view[data-leaving]). */
 const EXIT_MS = 200;
 const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -85,7 +88,7 @@ export function LoggingPage() {
           data-view={shown}
           data-leaving={leaving || undefined}
           data-covered={creating || undefined}
-          inert={creating ? '' : undefined}
+          {...(creating ? INERT : {})}
         >
           {shown === 'default' ? (
             <Binder frozen={openLog !== null || leaving || creating} onOpenLog={handleOpen} />

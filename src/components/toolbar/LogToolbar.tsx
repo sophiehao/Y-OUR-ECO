@@ -2,6 +2,9 @@ import styles from './LogToolbar.module.css';
 import plusLight from '../../assets/icons/plus-light.svg';
 import plusDark from '../../assets/icons/plus-dark.svg';
 
+/** React 18 has no typed `inert` prop. */
+const INERT = { inert: '' } as object;
+
 export type LogView = 'default' | 'grid';
 
 interface LogToolbarProps {
@@ -36,7 +39,7 @@ export function LogToolbar({ view, onViewChange, onNewLog, actionsHidden = false
         </button>
       </div>
 
-      <div className={styles.actions} data-hidden={actionsHidden || undefined} inert={actionsHidden ? '' : undefined}>
+      <div className={styles.actions} data-hidden={actionsHidden || undefined} {...(actionsHidden ? INERT : {})}>
         <button type="button" className={`${styles.button} ${styles.primary}`} onClick={onNewLog}>
           <img src={plusLight} alt="" width={20} height={20} />
           Log new sighting

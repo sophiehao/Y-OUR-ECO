@@ -55,6 +55,7 @@
 }
 .toggle[data-view='grid'] .highlight {
   width: 77px;
+  border-radius: 2px; /* "Select grid" in Figma */
   transform: translateX(70px);
 }
 
