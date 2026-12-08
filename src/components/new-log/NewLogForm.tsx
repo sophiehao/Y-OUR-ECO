@@ -1,0 +1,412 @@
+import { useEffect, useId, useRef, useState } from 'react';
+import type { FormEvent, ReactNode, Ref } from 'react';
+import { CATEGORIES, type IconSpec } from '../../data/categories';
+import type { CategoryId } from '../../data/logs';
+import { Icon } from '../Icon';
+import styles from './NewLogForm.module.css';
+
+import closeIcon from '../../assets/icons/x.svg';
+import caretDown from '../../assets/icons/caret-down.svg';
+import magnifyingGlass from '../../assets/icons/magnifying-glass.svg';
+import cameraIcon from '../../assets/icons/camera.svg';
+import plusDark from '../../assets/icons/plus-dark.svg';
+import squaresIcon from '../../assets/icons/squares-four.svg';
+import thermometerIcon from '../../assets/icons/thermometer.svg';
+import plantIcon from '../../assets/icons/plant.svg';
+import cloudIcon from '../../assets/icons/cloud.svg';
+import formFireflies from '../../assets/icons/form-fireflies.svg';
+import mapImage from '../../assets/ui/map.png';
+import lineLeft from '../../assets/ui/new-log-line-left.svg';
+import lineTitle from '../../assets/ui/new-log-line-title.svg';
+
+/** The header badge draws the firefly larger than its folder tab does. */
+const BADGE_ICONS: Partial<Record<CategoryId, IconSpec>> = {
+  fireflies: { src: formFireflies, width: 14, height: 36 },
+};
+
+const HABITATS = ['Grassland', 'Forest', 'Wetland', 'Shoreline', 'Desert', 'Mountain', 'Urban', 'Garden'];
+const WEATHER = ['Sunny', 'Partly cloudy', 'Cloudy', 'Rainy', 'Foggy', 'Windy', 'Snowy'];
+
+export interface NewLogDraft {
+  category: CategoryId;
+  commonName: string;
+  scientificName: string;
+  date: string;
+  time: string;
+  quantity: string;
+  temperature: string;
+  habitat: string;
+  weather: string;
+  observations: string;
+  photo: File | null;
+  caption: string;
+  location: string;
+  behavior: string;
+}
+
+interface NewLogFormProps {
+  initialCategory?: CategoryId;
+  onSubmit: (draft: NewLogDraft) => void;
+  onClose: () => void;
+}
+
+/** "Create new log": the blank sighting form, opened from "Log new sighting". */
+export function NewLogForm({ initialCategory = 'fireflies', onSubmit, onClose }: NewLogFormProps) {
+  const id = useId();
+  const formId = `${id}-form`;
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const firstFieldRef = useRef<HTMLInputElement>(null);
+
+  const [category, setCategory] = useState<CategoryId>(initialCategory);
+  const [habitat, setHabitat] = useState('');
+  const [weather, setWeather] = useState('');
+  const [photo, setPhoto] = useState<File | null>(null);
+  const [photoUrl, setPhotoUrl] = useState<string | null>(null);
+  const [addingLocation, setAddingLocation] = useState(false);
+  const locationRef = useRef<HTMLInputElement>(null);
+
+  const current = CATEGORIES.find((c) => c.id === category)!;
+  const badgeIcon = BADGE_ICONS[category] ?? current.tabIcon;
+
+  useEffect(() => {
+    firstFieldRef.current?.focus({ preventScroll: true });
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [onClose]);
+
+  useEffect(() => {
+    if (!photo) return setPhotoUrl(null);
+    const url = URL.createObjectURL(photo);
+    setPhotoUrl(url);
+    return () => URL.revokeObjectURL(url);
+  }, [photo]);
+
+  useEffect(() => {
+    if (addingLocation) locationRef.current?.focus();
+  }, [addingLocation]);
+
+  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const data = new FormData(e.currentTarget);
+    const text = (name: string) => String(data.get(name) ?? '').trim();
+    onSubmit({
+      category,
+      commonName: text('commonName'),
+      scientificName: text('scientificName'),
+      date: text('date'),
+      time: text('time'),
+      quantity: text('quantity'),
+      temperature: text('temperature'),
+      habitat,
+      weather,
+      observations: text('observations'),
+      photo,
+      caption: text('caption'),
+      location: text('location'),
+      behavior: text('behavior'),
+    });
+  };
+
+  return (
+    <>
+      <div className={styles.overlay}>
+        <div
+          ref={dialogRef}
+          className={styles.dialog}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby={`${id}-title`}
+        >
+          <span className={styles.lineLeft} aria-hidden="true">
+            <img src={lineLeft} alt="" width={1} height={1290} />
+          </span>
+
+          <div className={styles.badge} aria-hidden="true">
+            <Icon spec={badgeIcon} />
+          </div>
+
+          <div className={styles.folder}>
+            <label className={styles.srOnly} htmlFor={`${id}-category`}>
+              Folder
+            </label>
+            <select
+              id={`${id}-category`}
+              className={styles.folderSelect}
+              value={category}
+              onChange={(e) => setCategory(e.target.value as CategoryId)}
+            >
+              {CATEGORIES.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.label}
+                </option>
+              ))}
+            </select>
+            <img className={styles.caret} src={caretDown} alt="" width={16} height={16} />
+          </div>
+
+          <div className={styles.titleBox}>
+            <h2 id={`${id}-title`} className={styles.title}>
+              Create new log
+            </h2>
+            <span className={styles.lineTitle} aria-hidden="true">
+              <img src={lineTitle} alt="" width={1} height={492} />
+            </span>
+          </div>
+
+          <button type="button" className={styles.close} onClick={onClose} aria-label="Close">
+            <img src={closeIcon} alt="" width={16} height={16} />
+          </button>
+
+          <form id={formId} className={styles.content} onSubmit={handleSubmit}>
+            <div className={styles.left}>
+              <div className={styles.topGroups}>
+                <fieldset className={styles.identification}>
+                  <legend className={styles.sectionLabel}>
+                    <img src={magnifyingGlass} alt="" width={16} height={16} />
+                    Identification
+                  </legend>
+                  <div className={styles.idBox}>
+                    <TextField
+                      inputRef={firstFieldRef}
+                      id={`${id}-common`}
+                      name="commonName"
+                      label="Common name"
+                      placeholder="Type name here"
+                      required
+                    />
+                    <TextField
+                      id={`${id}-scientific`}
+                      name="scientificName"
+                      label="Scientific name"
+                      placeholder="Type name here"
+                    />
+                    <div className={styles.row}>
+                      <TextField
+                        id={`${id}-date`}
+                        name="date"
+                        label="Date observed"
+                        placeholder="00/00/00"
+                        inputMode="numeric"
+                        width={214}
+                      />
+                      <TextField
+                        id={`${id}-time`}
+                        name="time"
+                        label="Time observed"
+                        placeholder="00:00"
+                        inputMode="numeric"
+                        width={214}
+                      />
+                    </div>
+                  </div>
+                </fieldset>
+
+                <div className={styles.conditions}>
+                  <div className={styles.row}>
+                    <TextField
+                      id={`${id}-quantity`}
+                      name="quantity"
+                      label="Quantity"
+                      icon={squaresIcon}
+                      placeholder="#"
+                      inputMode="numeric"
+                      width={114}
+                    />
+                    <TextField
+                      id={`${id}-temperature`}
+                      name="temperature"
+                      label="Temperature (F/C)"
+                      icon={thermometerIcon}
+                      placeholder="0°"
+                      width={206}
+                    />
+                  </div>
+                  <Dropdown
+                    id={`${id}-habitat`}
+                    label="Habitat type"
+                    icon={plantIcon}
+                    placeholder="Grassland, forests, etc."
+                    options={HABITATS}
+                    value={habitat}
+                    onChange={setHabitat}
+                  />
+                  <Dropdown
+                    id={`${id}-weather`}
+                    label="Weather conditions"
+                    icon={cloudIcon}
+                    placeholder="Cloudy, sunny, etc."
+                    options={WEATHER}
+                    value={weather}
+                    onChange={setWeather}
+                  />
+                </div>
+              </div>
+
+              <TextArea id={`${id}-observations`} name="observations" label="Observations  (optional)" />
+            </div>
+
+            <div className={styles.right}>
+              <p className={styles.sectionLabel}>
+                <img src={cameraIcon} alt="" width={20} height={20} />
+                Photo &amp; location
+              </p>
+              <div className={styles.rightGroups}>
+                <div className={styles.media}>
+                  <div className={styles.photoGroup}>
+                    <div className={styles.dropArea}>
+                      {photoUrl && <img className={styles.photoPreview} src={photoUrl} alt="Selected picture" />}
+                      <label className={styles.pillButton}>
+                        <input
+                          className={styles.srOnly}
+                          type="file"
+                          accept="image/*"
+                          onChange={(e) => setPhoto(e.target.files?.[0] ?? null)}
+                        />
+                        <img src={plusDark} alt="" width={20} height={20} />
+                        {photo ? 'Replace picture' : 'Upload picture'}
+                      </label>
+                    </div>
+                    <TextField
+                      id={`${id}-caption`}
+                      name="caption"
+                      label="Add caption (optional)"
+                      placeholder="Month/day/year"
+                      gap={6}
+                    />
+                  </div>
+
+                  <div className={styles.locationGroup}>
+                    <div className={`${styles.dropArea} ${styles.mapArea}`}>
+                      <span className={styles.mapImage} aria-hidden="true">
+                        <img src={mapImage} alt="" />
+                      </span>
+                      {addingLocation ? (
+                        <>
+                          <label className={styles.srOnly} htmlFor={`${id}-location`}>
+                            Location
+                          </label>
+                          <input
+                            ref={locationRef}
+                            id={`${id}-location`}
+                            name="location"
+                            className={`${styles.input} ${styles.locationInput}`}
+                            placeholder="City, State"
+                          />
+                        </>
+                      ) : (
+                        <button type="button" className={styles.pillButton} onClick={() => setAddingLocation(true)}>
+                          <img src={plusDark} alt="" width={20} height={20} />
+                          Add location
+                        </button>
+                      )}
+                    </div>
+                    <p className={styles.note}>*North America only</p>
+                  </div>
+                </div>
+
+                <TextArea id={`${id}-behavior`} name="behavior" label="Behavior (optional)" />
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <button type="submit" form={formId} className={styles.submit}>
+        Submit log
+      </button>
+    </>
+  );
+}
+
+interface TextFieldProps {
+  inputRef?: Ref<HTMLInputElement>;
+  id: string;
+  name: string;
+  label: string;
+  placeholder: string;
+  icon?: string;
+  width?: number;
+  gap?: number;
+  required?: boolean;
+  inputMode?: 'numeric';
+}
+
+function FieldLabel({ htmlFor, icon, children }: { htmlFor: string; icon?: string; children: ReactNode }) {
+  return (
+    <label className={styles.label} htmlFor={htmlFor}>
+      {icon && <img src={icon} alt="" width={20} height={20} />}
+      {children}
+    </label>
+  );
+}
+
+function TextField({ inputRef, id, name, label, placeholder, icon, width, gap, required, inputMode }: TextFieldProps) {
+  return (
+    <div className={styles.field} style={{ width, gap }}>
+      <FieldLabel htmlFor={id} icon={icon}>
+        {label}
+      </FieldLabel>
+      <input
+        ref={inputRef}
+        id={id}
+        name={name}
+        className={styles.input}
+        placeholder={placeholder}
+        required={required}
+        inputMode={inputMode}
+        autoComplete="off"
+      />
+    </div>
+  );
+}
+
+interface DropdownProps {
+  id: string;
+  label: string;
+  icon: string;
+  placeholder: string;
+  options: string[];
+  value: string;
+  onChange: (value: string) => void;
+}
+
+function Dropdown({ id, label, icon, placeholder, options, value, onChange }: DropdownProps) {
+  return (
+    <div className={styles.field} style={{ width: 247 }}>
+      <FieldLabel htmlFor={id} icon={icon}>
+        {label}
+      </FieldLabel>
+      <div className={styles.selectWrap}>
+        <select
+          id={id}
+          className={`${styles.input} ${styles.select}`}
+          value={value}
+          data-empty={value === '' || undefined}
+          onChange={(e) => onChange(e.target.value)}
+        >
+          <option value="" disabled>
+            {placeholder}
+          </option>
+          {options.map((o) => (
+            <option key={o}>{o}</option>
+          ))}
+        </select>
+        <img className={styles.selectCaret} src={caretDown} alt="" width={16} height={16} />
+      </div>
+    </div>
+  );
+}
+
+function TextArea({ id, name, label }: { id: string; name: string; label: string }) {
+  return (
+    <div className={styles.areaField}>
+      <label className={styles.areaLabel} htmlFor={id}>
+        {label}
+      </label>
+      <textarea id={id} name={name} className={styles.textarea} placeholder="Type your description here..." />
+    </div>
+  );
+}

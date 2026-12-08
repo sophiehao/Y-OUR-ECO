@@ -74,6 +74,11 @@
   display: flex;
   align-items: center;
   gap: 19px;
+  transition: opacity var(--dur-lift) var(--ease-out);
+}
+.actions[data-hidden] {
+  opacity: 0;
+  pointer-events: none;
 }
 
 .button {

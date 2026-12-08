@@ -1,0 +1,443 @@
+/*
+ * "New sightings" frame: a 1200 × 1246 sheet at (261, 127) on the 1728px
+ * stage, scrolling under the navigation. Positions inside the sheet are from
+ * Figma, less 1px for its border.
+ */
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1000;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  animation: fade-in var(--dur-lift) var(--ease-out);
+}
+
+.dialog {
+  position: relative;
+  width: 1200px;
+  height: 1246px;
+  margin: 127px 0 64px calc(50% - 603px);
+  overflow: hidden;
+  border: 1px solid var(--color-neutral-medium);
+  border-radius: 4px;
+  background: var(--color-bg-light);
+  animation: rise var(--dur-fan) var(--ease-out);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---- Header ---- */
+
+.lineLeft {
+  position: absolute;
+  left: 33px;
+  top: 110px;
+}
+.lineLeft img {
+  transform: rotate(0.12deg);
+}
+
+.badge {
+  position: absolute;
+  left: 18px;
+  top: 25px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 50px;
+  min-height: 52px;
+  padding: 8px 18px;
+  background: var(--color-neutral-black);
+}
+
+.folder {
+  position: absolute;
+  left: 86px;
+  top: 25px;
+  width: 206px;
+  height: 53px;
+}
+.folderSelect {
+  appearance: none;
+  width: 100%;
+  height: 100%;
+  padding: 0 40px 0 12px;
+  border: 1px solid var(--color-neutral-light);
+  border-radius: 4px;
+  background: var(--color-bg-light);
+  color: #000;
+  font-family: var(--font-heading);
+  font-size: 16px;
+  line-height: 1.2;
+  letter-spacing: inherit;
+  cursor: pointer;
+}
+.caret {
+  position: absolute;
+  right: 24px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.titleBox {
+  position: absolute;
+  left: 313px;
+  top: 29px;
+  display: flex;
+  align-items: center;
+  width: 775px;
+  height: 49px;
+  padding-left: 25px;
+  border: 1px solid var(--color-neutral-light);
+}
+.title {
+  margin: 0;
+  color: #000;
+  font-family: var(--font-mono);
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1;
+}
+/* Dashed rule after the title (a vertical SVG turned on its side). */
+.lineTitle {
+  position: absolute;
+  left: 242px;
+  top: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 492px;
+  height: 1px;
+}
+.lineTitle img {
+  flex: none;
+  transform: rotate(-90deg);
+}
+
+.close {
+  position: absolute;
+  left: 1111px;
+  top: 31px;
+  display: flex;
+  padding: 16px;
+  border: 1px solid var(--color-neutral-medium);
+  transition: background 160ms var(--ease-out);
+}
+.close:hover {
+  background: var(--color-neutral-lightest);
+}
+
+/* ---- Form body ---- */
+
+.content {
+  position: absolute;
+  left: 87px;
+  top: 110px;
+  display: grid;
+  grid-template-columns: 504px 500px;
+  column-gap: 64px;
+  align-items: start;
+}
+
+.left {
+  display: flex;
+  flex-direction: column;
+  gap: 38px;
+  margin-top: 1px;
+}
+.topGroups {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.sectionLabel {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  color: #000;
+  font-family: var(--font-heading);
+  font-size: 16px;
+  line-height: 1.2;
+}
+
+.identification {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+/* A legend won't take part in flex layout; float it so the gap applies. */
+.identification > legend {
+  float: left;
+  width: 100%;
+}
+.idBox {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 16px 24px 24px;
+  border: 1px dashed var(--color-neutral-medium);
+}
+
+.conditions {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 345px;
+}
+
+.row {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+.label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-neutral-dark);
+  font-family: var(--font-heading);
+  font-size: 16px;
+  line-height: 1.2;
+}
+
+.input {
+  width: 100%;
+  padding: 12px 16px;
+  border: 1px solid var(--color-neutral-light);
+  border-radius: 0;
+  background: transparent;
+  color: var(--color-neutral-dark);
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.5;
+  letter-spacing: inherit;
+}
+.input::placeholder {
+  color: var(--color-neutral-medium);
+  opacity: 1;
+}
+.input:focus-visible {
+  outline: none;
+  border-color: var(--color-neutral-medium);
+}
+
+.selectWrap {
+  position: relative;
+}
+.select {
+  appearance: none;
+  padding-right: 40px;
+  cursor: pointer;
+}
+.select[data-empty] {
+  color: var(--color-neutral-medium);
+}
+.select option {
+  color: var(--color-neutral-dark);
+}
+.selectCaret {
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.areaField {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  height: 316px;
+}
+.areaLabel {
+  color: #000;
+  font-family: var(--font-heading);
+  font-size: 16px;
+  line-height: 1.2;
+  white-space: pre-wrap;
+}
+.textarea {
+  flex: 1;
+  resize: none;
+  padding: 12px 16px;
+  border: 1px solid var(--color-neutral-light);
+  border-radius: 0;
+  background: transparent;
+  color: var(--color-neutral-dark);
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.5;
+  letter-spacing: inherit;
+}
+.textarea::placeholder {
+  color: var(--color-placeholder);
+  opacity: 1;
+}
+.textarea:focus-visible {
+  outline: none;
+  border-color: var(--color-neutral-medium);
+}
+
+/* ---- Photo & location ---- */
+
+.right {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.rightGroups {
+  display: flex;
+  flex-direction: column;
+  gap: 52px;
+}
+.media {
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+}
+.photoGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.locationGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.dropArea {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 100px 120px;
+  overflow: hidden;
+  border: 1px solid var(--color-neutral-medium);
+  background: var(--color-neutral-lightest);
+}
+
+.photoPreview {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* The shared map, faded, cropped to the central US as in the design. */
+.mapImage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  opacity: 0.4;
+  pointer-events: none;
+}
+.mapImage img {
+  position: absolute;
+  left: -96.66%;
+  top: -33.27%;
+  width: 237.67%;
+  height: 166.74%;
+  max-width: none;
+}
+
+.pillButton {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 8px 24px 8px 16px;
+  border: 1px solid var(--color-neutral-black);
+  background: var(--color-bg-light);
+  color: var(--color-neutral-black);
+  font-size: 14px;
+  line-height: 1.5;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.pillButton:hover {
+  background: var(--color-neutral-lightest);
+}
+.pillButton:focus-within {
+  outline: 2px solid var(--color-neutral-medium);
+  outline-offset: 2px;
+}
+
+.locationInput {
+  position: relative;
+  width: 240px;
+  background: var(--color-bg-light);
+}
+
+.note {
+  color: var(--color-neutral-medium);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* Floats over the sheet at the bottom of the screen while it scrolls. */
+.submit {
+  position: absolute;
+  left: calc(50% + 18.5px);
+  bottom: 60px;
+  z-index: 1001;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 165px;
+  padding: 8px 24px 8px 16px;
+  transform: translateX(-50%);
+  border: 1px solid var(--color-neutral-black);
+  background: var(--color-neutral-black);
+  color: var(--color-neutral-white);
+  font-size: 14px;
+  line-height: 1.5;
+  white-space: nowrap;
+  animation: fade-in var(--dur-lift) var(--ease-out);
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .overlay,
+  .dialog,
+  .submit {
+    animation: none;
+  }
+}

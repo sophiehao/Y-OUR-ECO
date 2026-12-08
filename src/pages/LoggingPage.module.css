@@ -30,6 +30,10 @@
 .view[data-leaving] {
   animation: view-out 200ms ease-in both;
 }
+.view[data-covered] {
+  opacity: 0;
+  transition: opacity var(--dur-lift) var(--ease-out);
+}
 .view[data-leaving] * {
   pointer-events: none !important;
 }

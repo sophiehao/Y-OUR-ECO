@@ -5,6 +5,7 @@ import { Binder } from '../components/binder/Binder';
 import { PageModal } from '../components/page-modal/PageModal';
 import { LogGrid } from '../components/log-grid/LogGrid';
 import { LogToolbar, type LogView } from '../components/toolbar/LogToolbar';
+import { NewLogForm } from '../components/new-log/NewLogForm';
 import styles from './LoggingPage.module.css';
 
 /** Remembers Default vs Grid for the tab's session, e.g. across nav switches. */
@@ -57,24 +58,47 @@ export function LoggingPage() {
     trigger.current?.focus({ preventScroll: true });
   }, []);
 
+  const [creating, setCreating] = useState(false);
+  const newLogTrigger = useRef<HTMLElement | null>(null);
+  const openNewLog = useCallback(() => {
+    newLogTrigger.current = document.activeElement as HTMLElement | null;
+    setCreating(true);
+  }, []);
+  const closeNewLog = useCallback(() => {
+    setCreating(false);
+    newLogTrigger.current?.focus({ preventScroll: true });
+  }, []);
+
   return (
     <>
       <main>
         <h1 className={styles.srOnly}>Your logs</h1>
-        <LogToolbar view={selected} onViewChange={setView} />
+        <LogToolbar
+          view={selected}
+          onViewChange={setView}
+          onNewLog={openNewLog}
+          actionsHidden={creating}
+        />
         <div
           key={shown}
           className={styles.view}
           data-view={shown}
           data-leaving={leaving || undefined}
+          data-covered={creating || undefined}
+          inert={creating ? '' : undefined}
         >
           {shown === 'default' ? (
-            <Binder frozen={openLog !== null || leaving} onOpenLog={handleOpen} />
+            <Binder frozen={openLog !== null || leaving || creating} onOpenLog={handleOpen} />
           ) : (
             <LogGrid onOpenLog={handleOpen} />
           )}
         </div>
       </main>
+
+      {creating && (
+        // Saving isn't wired to the log data yet; submitting closes the form.
+        <NewLogForm onSubmit={closeNewLog} onClose={closeNewLog} />
+      )}
 
       {openLog && (
         <PageModal
