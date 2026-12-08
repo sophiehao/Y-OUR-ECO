@@ -97,6 +97,11 @@ export const ECOSYSTEM_CONFIG = {
   zoomFraming: 4.2, // Camera distance on click, in plant radii (smaller = closer)
   zoomDuration: 900, // Zoom in/out time, ms
 
+  // Render resolution. The canvas is drawn at the real on-screen pixel size
+  // (so it stays crisp when the stage is scaled up on a big screen), capped at
+  // this many pixels in total to keep the frame rate smooth (16M ≈ a 5K screen).
+  maxRenderPixels: 16_000_000,
+
   /**
    * The prototype paints a light background and terrain fog. On the home page
    * the Figma gradient sits behind the scene instead, so the canvas is clear

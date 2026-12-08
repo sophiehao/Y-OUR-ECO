@@ -999,8 +999,16 @@ export function createEcosystem(
     const w = container.clientWidth, h = container.clientHeight;
     if (!w || !h) return;
     // The page is drawn on a scaled stage; render at the on-screen size so it stays crisp.
+    // Cap the screen's own density at 2, then multiply by the stage's scale: capping
+    // the product instead left big screens rendering at a fraction of their pixels,
+    // so the canvas was stretched up and looked broken/pixelated.
     const shown = container.getBoundingClientRect().width / w || 1;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio * shown, 2));
+    let ratio = Math.min(window.devicePixelRatio, 2) * shown;
+    // Stay within a pixel budget and the GPU's largest drawable size.
+    ratio = Math.min(ratio, Math.sqrt(cfg.maxRenderPixels / (w * h)));
+    const gl = renderer.getContext();
+    ratio = Math.min(ratio, gl.getParameter(gl.MAX_RENDERBUFFER_SIZE) / Math.max(w, h));
+    renderer.setPixelRatio(Math.max(ratio, 0.5));
     renderer.setSize(w, h, false);
     camera.aspect = w / h; camera.updateProjectionMatrix();
   }
