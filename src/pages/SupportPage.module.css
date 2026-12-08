@@ -22,6 +22,13 @@
   inset: 0;
   z-index: 3;
 }
+/* News runs past the bottom of the screen: the whole tab scrolls. */
+.content[data-tab='news'] {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-neutral-light) transparent;
+}
 
 /* Leafy photo along the bottom, faded into the page colour at its top ("image 73"). */
 .background {
@@ -97,26 +104,6 @@
   color: var(--color-neutral-medium);
 }
 
-.placeholder {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-content: center;
-  gap: 8px;
-  text-align: center;
-  pointer-events: none;
-}
-.placeholder h2 {
-  margin: 0;
-  color: var(--color-neutral-black);
-  font-family: var(--font-heading);
-  font-size: 32px;
-  font-weight: 400;
-}
-.placeholder p {
-  color: var(--color-neutral-medium);
-  font-size: 16px;
-}
 
 /* ---- Buttons ---- */
 .darkButton {

@@ -1,0 +1,305 @@
+/* Support > News (Figma 728:4032). Positions are design pixels on the 1728-wide stage. */
+
+/* ---- Partner organizations (left) ---- */
+.partners {
+  position: absolute;
+  left: 35px;
+  top: 157px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 10px 16px 16px;
+  border: 1px solid var(--color-neutral-light);
+  border-radius: 4px;
+  background: var(--color-bg-light);
+}
+.partnersTitle {
+  margin: 0;
+  color: var(--color-neutral-black);
+  font-family: var(--font-heading);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.2;
+}
+.partnerList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.partner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--color-neutral-black);
+  font-size: 14px;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.logo {
+  flex: none;
+  width: 33px;
+  height: 33px;
+  overflow: hidden;
+  border: 1px solid var(--color-neutral-light);
+  border-radius: 4px;
+}
+.logo[data-on-white] {
+  background: var(--color-neutral-white);
+}
+.logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ---- News feed (middle) ---- */
+.feed {
+  position: absolute;
+  left: calc(50% - 29.5px);
+  top: 125px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 923px;
+  padding-bottom: 40px;
+  transform: translateX(-50%);
+}
+.filters {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.search {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 40px;
+  padding: 12px;
+  border: 1px solid var(--color-neutral-light);
+  border-radius: 4px;
+  background: var(--color-neutral-lightest);
+}
+.searchField {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.searchInput {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-neutral-black);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.5;
+  letter-spacing: inherit;
+  outline: none;
+}
+.searchInput::placeholder {
+  color: var(--color-neutral-medium);
+}
+.searchInput::-webkit-search-cancel-button {
+  filter: grayscale(1);
+}
+.search:focus-within {
+  outline: 2px solid var(--color-neutral-medium);
+  outline-offset: 2px;
+}
+
+.topics {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.topic {
+  padding: 8px 16px;
+  border: 1px solid var(--color-neutral-medium);
+  border-radius: 2px;
+  color: var(--color-neutral-medium);
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: nowrap;
+  transition:
+    background-color var(--dur-lift) var(--ease-out),
+    color var(--dur-lift) var(--ease-out);
+}
+.topic:hover {
+  color: var(--color-neutral-black);
+}
+.topic[aria-pressed='true'] {
+  background: var(--color-neutral-lightest);
+  color: var(--color-black);
+}
+
+.article {
+  display: flex;
+  align-items: flex-start;
+  gap: 19px;
+  padding: 18px 20px;
+  overflow: clip;
+  border: 1px solid var(--color-neutral-light);
+  border-radius: 4px;
+  background: var(--color-bg-light);
+}
+.articleImage {
+  flex: none;
+  width: 303px;
+  height: 239px;
+  border: 1px solid var(--color-neutral-light);
+  border-radius: 4px;
+  object-fit: cover;
+}
+.articleText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.articleHead {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.titleRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+.articleTitle {
+  width: 477px;
+  margin: 0;
+  color: var(--color-black);
+  font-family: var(--font-heading);
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 1.2;
+}
+.date {
+  font-size: 14px;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.tags {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.partnerTag,
+.labelTag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  padding: 8px 16px;
+  border-radius: 2px;
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.partnerTag {
+  min-width: 128.5px;
+  background: var(--color-neutral-lightest);
+  color: var(--color-black);
+}
+.labelTag {
+  border: 1px solid var(--color-neutral-medium);
+  color: var(--color-neutral-medium);
+}
+/* Long summaries are cut after five lines, as in the design. */
+.summary {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+  overflow: hidden;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.empty {
+  color: var(--color-neutral-medium);
+  font-size: 14px;
+}
+
+/* ---- Causes your data contributed to (right) ---- */
+.causes {
+  position: absolute;
+  right: 28px;
+  top: 125px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  padding: 24px 20px;
+  border: 1px solid var(--color-neutral-medium);
+  border-radius: 4px;
+  background: var(--color-bg-light);
+}
+.causesTitle {
+  width: 295px;
+  margin: 0;
+  color: var(--color-black);
+  font-family: var(--font-mono);
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1;
+}
+.causeList {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 324px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cause {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 92px;
+  padding: 0 13px 0 16px;
+  overflow: clip;
+  border: 1px solid var(--color-neutral-light);
+  border-radius: 3px;
+  background: var(--color-bg-light);
+}
+.causeImage {
+  flex: none;
+  width: 61px;
+  height: 62px;
+  border: 1px solid var(--color-neutral-light);
+  border-radius: 2px;
+  object-fit: cover;
+}
+.causeText {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: 219px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.causeTitle {
+  margin: 0;
+  color: var(--color-black);
+  font-size: 14px;
+  font-weight: 400;
+}
+.causeSummary {
+  overflow: hidden;
+  color: var(--color-neutral-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .topic {
+    transition: none;
+  }
+}
