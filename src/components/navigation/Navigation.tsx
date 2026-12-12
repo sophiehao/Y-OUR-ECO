@@ -15,7 +15,7 @@ const SECTIONS: { id: Exclude<NavSection, 'profile'>; label: string; icon: strin
   { id: 'home', label: 'Home', icon: houseIcon },
   { id: 'logging', label: 'Logging', icon: binocularsIcon },
   { id: 'community', label: 'Community', icon: handHeartIcon },
-  { id: 'map', label: 'Map', icon: globeIcon },
+  { id: 'map', label: 'Data', icon: globeIcon },
 ];
 
 interface NavigationProps {

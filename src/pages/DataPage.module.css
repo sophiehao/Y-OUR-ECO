@@ -1,0 +1,278 @@
+/* Data page (Figma 728:4065 / 1031:8154). Lays out in design pixels on the
+   1728 × 1117 stage. z-index 3 covers the shell's meadow background and its
+   grain (z 1–2); the nav (z 2000) stays above. */
+.page {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  overflow: clip;
+  background: var(--color-bg-light);
+  color: var(--color-neutral-black);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* "image 76": a misty texture at 60%, faded into the page colour at the top.
+   Figma effects: 9.7px layer blur and a fine paper-coloured grain. */
+.texture {
+  position: absolute;
+  z-index: 0; /* keeps its blur, grain and fade layers below the map */
+  overflow: clip;
+  left: 0;
+  top: 255px;
+  width: max(1809px, 100%);
+  height: 1207px;
+  pointer-events: none;
+}
+.texture img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.6;
+  filter: blur(9.7px);
+}
+/* Figma "Noise": monotone, size 0.5, in #E9E4DF. */
+.texture::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.2' numOctaves='1' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.914 0 0 0 0 0.894 0 0 0 0 0.875 2.4 0 0 0 -0.95'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 240px;
+}
+.texture::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  opacity: 0.8;
+  background: radial-gradient(
+    83.8% 83.8% at 47.7% -12.8%,
+    var(--color-bg-light) 70.2%,
+    rgba(231, 226, 221, 0) 100%
+  );
+}
+
+/* All / Yours and Filter, top right (16px apart). */
+.controls {
+  position: absolute;
+  right: 72px;
+  top: 64px;
+  z-index: 10;
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  animation: rise 520ms var(--ease-out) 140ms backwards;
+}
+
+.scope {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 12px 48px 12px 12px;
+  border: 1px solid var(--color-neutral-medium);
+  border-radius: 4px;
+}
+.radio {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-size: 14px;
+  line-height: 1.5;
+  cursor: pointer;
+}
+.radio input {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  border-radius: 50%;
+  appearance: none;
+  cursor: pointer;
+  background: url('../assets/icons/radio-off-17.svg') center / 17px no-repeat;
+  transition: scale 160ms var(--ease-out);
+}
+.radio input:checked {
+  background-image: url('../assets/icons/radio-on-17.svg');
+  animation: pop 280ms var(--ease-out);
+}
+.radio input:active {
+  scale: 0.85;
+}
+.radio input:focus-visible {
+  outline: 2px solid var(--color-neutral-black);
+  outline-offset: 2px;
+}
+
+.filterButton {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 24px 8px 16px;
+  border: 1px solid var(--color-neutral-black);
+  border-radius: 0;
+  background: var(--color-neutral-black);
+  color: var(--color-bg-light);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.5;
+  letter-spacing: var(--tracking-body);
+  cursor: pointer;
+  transition:
+    background-color 160ms var(--ease-out),
+    scale 160ms var(--ease-out);
+}
+.filterButton:hover {
+  background: #1f1f1f;
+}
+.filterButton:active {
+  scale: 0.97;
+}
+.filterButton img {
+  display: block;
+}
+.filterButton:focus-visible {
+  outline: 2px solid var(--color-neutral-black);
+  outline-offset: 2px;
+}
+/* Filter menu (Figma "Filter"): 213px, rows split by fine lines. Its top-right
+   sits under the Filter button. */
+.filter {
+  position: absolute;
+  right: -6px;
+  top: 49px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 213px;
+  margin: 0;
+  padding: 4px;
+  border: 1px solid var(--color-neutral-light);
+  border-radius: 4px;
+  background: var(--color-bg-light);
+  box-shadow: 0 8px 24px rgba(47, 47, 47, 0.08);
+  transform-origin: top right;
+  animation: menu-in 220ms var(--ease-out);
+}
+.filterRow {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  cursor: pointer;
+  transition: background-color 160ms var(--ease-out);
+}
+.filterRow + .filterRow::before {
+  content: '';
+  position: absolute;
+  left: -4px;
+  right: -4px;
+  top: -2.5px;
+  height: 1px;
+  background: var(--color-neutral-light);
+}
+.filterRow:hover {
+  background: rgba(221, 215, 209, 0.5);
+}
+/* The Support page's check interaction: checked rows fill in, the box turns
+   black with a tick and pops. */
+.filterRow:has(.check:checked) {
+  background: var(--color-neutral-lightest);
+}
+.filterName {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  color: var(--color-black);
+  font-family: var(--font-heading);
+  font-size: 16px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.iconBox {
+  display: flex;
+  flex: none;
+  align-items: center;
+  width: 20px;
+}
+.iconBox img {
+  display: block;
+}
+.swatch {
+  width: 16px;
+  height: 16px;
+  background: var(--color-neutral-light);
+}
+.check {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  border: 1px solid var(--color-neutral-light);
+  border-radius: 2px;
+  background: transparent;
+  appearance: none;
+  cursor: pointer;
+  transition: scale 160ms var(--ease-out);
+}
+.check:active {
+  scale: 0.85;
+}
+.check:checked {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%23e7e2dd' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+      center / 13px no-repeat,
+    var(--color-neutral-black);
+  border-color: var(--color-neutral-black);
+  animation: pop 280ms var(--ease-out);
+}
+.check:focus-visible {
+  outline: 2px solid var(--color-neutral-black);
+  outline-offset: 2px;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 -8px;
+  }
+}
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    scale: 0.96;
+    translate: 0 -6px;
+  }
+}
+@keyframes pop {
+  50% {
+    scale: 1.18;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .controls,
+  .filter,
+  .radio input:checked,
+  .check:checked {
+    animation: none;
+  }
+  .filterButton,
+  .filterRow,
+  .radio input,
+  .check {
+    transition: none;
+  }
+}

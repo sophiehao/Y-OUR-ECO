@@ -1,0 +1,327 @@
+/* Profile (Figma 1026:5881). Positions are design pixels on the 1728-wide
+   stage, centred. z-index 3 covers the shell's shared meadow (z 1–2): this page
+   has its own photo. */
+.page {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  overflow: clip;
+  background: var(--color-bg-light);
+  color: var(--color-neutral-black);
+}
+
+/* "image 38": a spring field, 30px layer blur, faded from the page colour (29%)
+   to clear (86%), with a coarse white grain at 25% (Figma "Noise", size 2.1). */
+.backdrop {
+  position: absolute;
+  z-index: 0;
+  left: -7px;
+  right: 0;
+  bottom: 0;
+  height: 1082px;
+  overflow: clip;
+  pointer-events: none;
+  animation: fade 1200ms var(--ease-out) backwards;
+}
+.backdrop img {
+  position: absolute;
+  inset: -40px; /* past the edges, so the blur doesn't fade them */
+  width: calc(100% + 80px);
+  height: calc(100% + 80px);
+  object-fit: cover;
+  filter: blur(30px);
+}
+.backdrop::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(180deg, var(--color-bg-light) 29.327%, rgba(233, 228, 223, 0) 86.058%);
+}
+.backdrop::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.55' numOctaves='1' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0.9 0 0 0 -0.32'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 240px;
+}
+
+/* The front sheet's box (634 × 783, top 162), 1.82px left of centre. */
+.stack {
+  position: absolute;
+  z-index: 4;
+  left: calc(50% - 1.82px);
+  top: 162px;
+  width: 634px;
+  height: 783px;
+  translate: -50% 0;
+}
+
+/* Tilted sheet behind (651 × 796 at −3.16°), fanning out from under the front one. */
+.backSheet {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 651.355px;
+  height: 796.328px;
+  margin: -398.164px 0 0 -325.678px;
+  translate: -2px 5px;
+  rotate: -3.16deg;
+  border: 1px solid var(--color-neutral-light);
+  border-radius: 8px;
+  background: var(--color-neutral-lightest);
+  animation: fan var(--dur-fan) var(--ease-out) 380ms backwards;
+}
+
+.sheet {
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--color-neutral-light);
+  border-radius: 4px;
+  background: var(--color-bg-light);
+  animation: rise 600ms var(--ease-out) backwards;
+}
+
+.paperclip {
+  position: absolute;
+  left: 559px;
+  top: -1px;
+  animation: clip-on 520ms var(--ease-out) 560ms backwards;
+}
+
+/* Photo box, name block and Edit, 138px apart (top 205 → 43px into the sheet). */
+.header {
+  position: absolute;
+  left: 43px;
+  top: 42px;
+  display: flex;
+  gap: 138px;
+  align-items: flex-start;
+}
+.identity {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+.avatar {
+  position: relative;
+  flex: none;
+  width: 100px;
+  height: 100px;
+  border: 1px solid var(--color-neutral-light);
+  border-radius: 4px;
+  background: var(--color-neutral-lightest);
+  overflow: hidden;
+}
+.avatar img {
+  position: absolute;
+  left: 14px;
+  top: 13px;
+  display: block;
+}
+.details {
+  position: relative;
+  width: 151px;
+  height: 88px;
+}
+.name {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1.2;
+}
+.meta,
+.joined {
+  margin: 0;
+  color: var(--color-neutral-medium);
+  font-size: 14px;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.meta {
+  margin-top: 3px;
+}
+.joined {
+  position: absolute;
+  left: 0;
+  top: 62px;
+}
+
+.edit {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  padding: 4px 12px;
+  border: 1px solid var(--color-neutral-light);
+  border-radius: 2px;
+  background: transparent;
+  color: var(--color-neutral-dark);
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.5;
+  letter-spacing: var(--tracking-body);
+  cursor: pointer;
+  transition:
+    background-color 160ms var(--ease-out),
+    border-color 160ms var(--ease-out),
+    scale 160ms var(--ease-out);
+}
+.edit:hover {
+  border-color: var(--color-neutral-medium);
+  background: var(--color-neutral-lightest);
+}
+.edit:active {
+  scale: 0.96;
+}
+.edit:focus-visible {
+  outline: 2px solid var(--color-neutral-black);
+  outline-offset: 2px;
+}
+.edit img {
+  display: block;
+}
+
+/* "Your activity" card: 474 × 474, at top 383 (221px into the sheet). */
+.activity {
+  position: absolute;
+  left: 79px;
+  top: 220px;
+  width: 474px;
+  height: 474.418px;
+  padding: 21.77px 0 0 35.26px;
+  border-radius: 4px;
+  background: var(--color-card);
+  color: var(--color-neutral-white);
+  animation: rise 600ms var(--ease-out) 260ms backwards;
+}
+.activityTitle {
+  margin: 0 0 46px;
+  font-family: var(--font-mono);
+  font-size: 32px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+/* The table: 403 wide with a 1px Neutral/Medium frame, the header in its own
+   48px box, sections split by lines, and a column line 207px in. */
+.table {
+  width: 403px;
+  height: 298px;
+  border: 1px solid var(--color-neutral-medium);
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.table th,
+.table td {
+  padding: 0;
+  text-align: left;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+.table th {
+  width: 207px;
+  padding-left: 25px;
+  font-family: var(--font-heading);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.2;
+}
+.table td,
+.table thead th + th {
+  padding-left: 33px;
+  border-left: 1px solid var(--color-neutral-medium);
+}
+.table td {
+  font-family: var(--font-mono);
+  font-size: 18px;
+  line-height: 1.5;
+}
+.table td.date {
+  font-family: var(--font-heading);
+  font-size: 16px;
+  line-height: 1.2;
+}
+.table thead tr {
+  height: 47px;
+  border-bottom: 1px solid var(--color-neutral-medium);
+}
+.table thead th {
+  padding-left: 19px;
+}
+.table thead th + th {
+  padding-left: 33px;
+}
+.table tbody + tbody {
+  border-top: 1px solid var(--color-neutral-medium);
+}
+/* Row spacing to match the design: 8px between rows, roomy top and bottom. */
+.table tbody tr {
+  height: 35px;
+}
+.table tbody tr:first-child th,
+.table tbody tr:first-child td {
+  padding-top: 8px;
+}
+.table tbody tr:last-child th,
+.table tbody tr:last-child td {
+  padding-bottom: 8px;
+}
+.table tbody:last-child tr {
+  height: 63px;
+}
+.table tbody:last-child th,
+.table tbody:last-child td {
+  padding-top: 0;
+  padding-bottom: 6px;
+}
+.table tbody tr {
+  animation: fade 500ms var(--ease-out) backwards;
+}
+.table tbody:nth-of-type(1) tr {
+  animation-delay: 480ms;
+}
+.table tbody:nth-of-type(2) tr {
+  animation-delay: 560ms;
+}
+.table tbody:nth-of-type(3) tr {
+  animation-delay: 640ms;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 16px;
+  }
+}
+@keyframes fan {
+  from {
+    rotate: 0deg;
+  }
+}
+@keyframes clip-on {
+  from {
+    opacity: 0;
+    translate: 0 -14px;
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .backdrop,
+  .backSheet,
+  .sheet,
+  .paperclip,
+  .activity,
+  .table tbody tr {
+    animation: none;
+  }
+  .edit {
+    transition: none;
+  }
+}

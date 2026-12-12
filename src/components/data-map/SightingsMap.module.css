@@ -1,0 +1,147 @@
+/* The map outline ("6bkwSc", 1343 × 830), centred 17px right of the page
+   centre and 180px down, as in Figma 728:4065. */
+.map {
+  position: absolute;
+  left: calc(50% + 17px - 671.625px);
+  top: 180px;
+  width: 1343.25px;
+  height: 830px;
+  animation: fade-in 700ms var(--ease-out) backwards;
+}
+.land {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+.dots {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+
+/* One circle per species and place. Drawn at r=1 and scaled, so size changes
+   (dates, filters) glide smoothly. Fills are the design's four dot styles. */
+.spot {
+  fill: var(--color-map-lime);
+  fill-opacity: 0.4;
+  stroke: transparent;
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
+  cursor: pointer;
+  transition:
+    transform 600ms var(--ease-out),
+    fill-opacity 160ms var(--ease-out),
+    stroke 160ms var(--ease-out);
+}
+.spot[data-tone='sage'] {
+  fill: var(--color-map-sage);
+  fill-opacity: 0.2;
+}
+.spot[data-tone='sageDeep'] {
+  fill: var(--color-map-sage);
+  fill-opacity: 0.4;
+}
+.spot[data-tone='moss'] {
+  fill: var(--color-map-moss);
+  fill-opacity: 0.5;
+}
+.spot[data-hovered] {
+  fill-opacity: 0.7;
+  stroke: var(--color-neutral-white);
+}
+.spot[data-hidden] {
+  pointer-events: none;
+}
+
+.empty {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  margin: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--color-neutral-light);
+  border-radius: 8px;
+  background: var(--color-bg-light);
+  color: var(--color-neutral-medium);
+  font-size: 14px;
+  line-height: 1.5;
+  transform: translate(-50%, -50%);
+  animation: fade-in 300ms var(--ease-out);
+}
+
+/* Hover card (Figma "Tooltip"): 194px, its bottom-left corner at the circle's
+   centre; flipped to the left near the map's right edge. */
+.tooltip {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 194px;
+  padding: 12px;
+  border: 1px solid var(--color-neutral-light);
+  border-radius: 8px;
+  background: var(--color-bg-light);
+  pointer-events: none;
+  transform: translate(0, -100%);
+  transform-origin: 0 100%;
+  animation: tip-in 180ms var(--ease-out);
+}
+.tooltip[data-flip] {
+  transform: translate(-100%, -100%);
+  transform-origin: 100% 100%;
+}
+.tipTitle {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin: 0;
+  color: var(--color-neutral-black);
+  font-family: var(--font-heading);
+  font-size: 16px;
+  line-height: 1.2;
+}
+.tipTitle span:first-child {
+  flex: 1 0 0;
+  min-width: 1px;
+}
+.tipCount {
+  flex: none;
+  text-align: right;
+}
+.tipPlace {
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+  margin: 0;
+  color: var(--color-neutral-black);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.tipPlace img {
+  flex: none;
+  display: block;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes tip-in {
+  from {
+    opacity: 0;
+    scale: 0.94;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .map,
+  .tooltip,
+  .empty {
+    animation: none;
+  }
+  .spot {
+    transition: none;
+  }
+}

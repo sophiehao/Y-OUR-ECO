@@ -1,21 +1,15 @@
 import { useCallback, useState } from 'react';
-import { Navigation, type NavSection } from './components/navigation/Navigation';
+import { Navigation } from './components/navigation/Navigation';
 import { useNavSection } from './components/navigation/useNavSection';
 import { openEntryOnArrival, type EntryTarget } from './components/navigation/openOnArrival';
 import { Stage } from './components/stage/Stage';
 import { HomePage } from './pages/HomePage';
 import { LoggingPage, openNewLogOnArrival } from './pages/LoggingPage';
 import { SupportPage } from './pages/SupportPage';
+import { DataPage } from './pages/DataPage';
+import { ProfilePage } from './pages/ProfilePage';
 import styles from './App.module.css';
 import backgroundImage from './assets/ui/background.png';
-
-const TITLES: Record<NavSection, string> = {
-  home: 'Home',
-  logging: 'Logging',
-  community: 'Community',
-  map: 'Map',
-  profile: 'Profile',
-};
 
 /** Shared shell: background and navigation, plus the selected section's page. */
 export function App() {
@@ -53,12 +47,10 @@ export function App() {
         <LoggingPage />
       ) : section === 'community' ? (
         <SupportPage />
+      ) : section === 'map' ? (
+        <DataPage />
       ) : (
-        // Map and Profile aren't designed yet.
-        <main className={styles.placeholder}>
-          <h1>{TITLES[section]}</h1>
-          <p>This page hasn't been built yet.</p>
-        </main>
+        <ProfilePage />
       )}
     </Stage>
   );

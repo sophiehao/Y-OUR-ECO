@@ -22,6 +22,10 @@
   --color-field: #e4e1de;
   --color-field-border: #c6c4c4;
   --color-light-green: #d2e2cd; /* Figma Color/Light Green: the "Featured" tag */
+  /* Data map circles (used at 20–50% opacity) */
+  --color-map-lime: #99d100;
+  --color-map-sage: #407d5d;
+  --color-map-moss: #5f9659;
 
   /* Type */
   --font-body: 'YE Favorit', system-ui, sans-serif;

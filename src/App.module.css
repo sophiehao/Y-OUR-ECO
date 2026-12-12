@@ -33,25 +33,3 @@
   z-index: 2;
   background: linear-gradient(180deg, var(--color-bg-light), rgba(231, 226, 221, 0) 35.096%);
 }
-
-.placeholder {
-  position: absolute;
-  inset: 0;
-  z-index: 3;
-  display: grid;
-  place-content: center;
-  gap: 8px;
-  text-align: center;
-  color: var(--color-neutral-black);
-}
-.placeholder h1 {
-  margin: 0;
-  font-family: var(--font-heading);
-  font-size: 32px;
-  font-weight: 400;
-}
-.placeholder p {
-  margin: 0;
-  color: var(--color-neutral-medium);
-  font-size: 16px;
-}

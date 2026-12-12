@@ -15,16 +15,8 @@ import thermometerIcon from '../../assets/icons/thermometer.svg';
 import plantIcon from '../../assets/icons/plant.svg';
 import cloudIcon from '../../assets/icons/cloud.svg';
 import formFireflies from '../../assets/icons/form-fireflies.svg';
-import menuFireflies from '../../assets/icons/menu-fireflies.svg';
-import menuBees from '../../assets/icons/menu-bees.svg';
-import menuButterflies from '../../assets/icons/menu-butterflies.svg';
-import menuMoths from '../../assets/icons/menu-moths.svg';
-import menuCrickets from '../../assets/icons/menu-crickets.svg';
-import menuBirds from '../../assets/icons/menu-birds.svg';
-import menuFrogs from '../../assets/icons/menu-frogs.svg';
-import menuFlowers from '../../assets/icons/menu-flowers.svg';
-import menuMoss from '../../assets/icons/menu-moss.svg';
 import mapImage from '../../assets/ui/map.png';
+import { FOLDER_MENU, type FolderChoice } from '../../data/folderMenu';
 import lineLeft from '../../assets/ui/new-log-line-left.svg';
 import lineTitle from '../../assets/ui/new-log-line-title.svg';
 
@@ -33,28 +25,11 @@ const BADGE_ICONS: Partial<Record<CategoryId, IconSpec>> = {
   fireflies: { src: formFireflies, width: 14, height: 36 },
 };
 
-/** The folder menu, in the Figma menu's order, with its small grey icons. */
-const FOLDER_ICONS: [CategoryId, string, number, number][] = [
-  ['fireflies', menuFireflies, 10, 25],
-  ['bees', menuBees, 17, 24],
-  ['butterflies', menuButterflies, 20, 15],
-  ['moths', menuMoths, 20, 14],
-  ['crickets', menuCrickets, 14, 20],
-  ['birds', menuBirds, 20, 15],
-  ['frogs', menuFrogs, 20, 16],
-  ['flowers', menuFlowers, 20, 19],
-  ['moss', menuMoss, 14, 19],
-];
-const FOLDER_OPTIONS: MenuOption[] = [
-  ...FOLDER_ICONS.map(([cid, src, width, height]) => ({
-    value: cid,
-    label: CATEGORIES.find((c) => c.id === cid)?.label ?? cid,
-    icon: { src, width, height },
-  })),
-  { value: 'custom', label: 'Custom (other)', swatch: true },
-];
-/** "Custom (other)": a sighting that fits none of the nine folders. */
-export type FolderChoice = CategoryId | 'custom';
+/** The folder menu: the nine folders with their small grey icons, then Custom. */
+const FOLDER_OPTIONS: MenuOption[] = FOLDER_MENU.map((f) =>
+  f.icon ? { value: f.id, label: f.label, icon: f.icon } : { value: f.id, label: f.label, swatch: true },
+);
+export type { FolderChoice };
 
 const HABITATS = ['Grassland', 'Forest', 'Wetland', 'Shoreline', 'Desert', 'Mountain', 'Urban', 'Garden'];
 const WEATHER = ['Sunny', 'Partly cloudy', 'Cloudy', 'Rainy', 'Foggy', 'Windy', 'Snowy'];

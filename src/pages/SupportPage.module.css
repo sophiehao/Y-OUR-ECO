@@ -30,14 +30,17 @@
   scrollbar-color: var(--color-neutral-light) transparent;
 }
 
-/* Leafy photo along the bottom, faded into the page colour at its top ("image 73"). */
+/* Leafy photo along the bottom, faded into the page colour at its top ("image 73").
+   Figma effects: 10px layer blur, the photo's colour adjustments (warmer, more
+   contrast and saturation, slightly darker) and a fine paper-coloured grain. */
 .background {
   position: absolute;
   z-index: 3;
   left: -24px;
-  right: 0;
+  right: -24px; /* past the edge, so the blur doesn't soften the right side */
   top: 611px;
   height: 900px;
+  overflow: clip; /* the blur stays inside, so no bright halo at the top edge */
   pointer-events: none;
   animation: fade 1200ms var(--ease-out) backwards;
 }
@@ -46,10 +49,21 @@
   height: 100%;
   object-fit: cover;
   opacity: 0.8;
+  filter: blur(10px) brightness(0.95) contrast(1.27) saturate(1.35) sepia(0.12);
+}
+/* Figma "Noise": monotone, size 0.5, in the paper colour (#E7E2DD). */
+.background::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.2' numOctaves='1' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.906 0 0 0 0 0.886 0 0 0 0 0.867 2.4 0 0 0 -0.95'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 240px;
 }
 .background::after {
   content: '';
   position: absolute;
+  z-index: 2;
   inset: -2px 0 0; /* past the photo's top edge, so no seam shows when scaled */
   background: linear-gradient(180deg, var(--color-bg-light) 12.5%, rgba(231, 226, 221, 0));
 }
