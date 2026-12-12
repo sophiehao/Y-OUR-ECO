@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type ChangeEvent } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ChangeEvent } from 'react';
 import styles from './Nudges.module.css';
 import x16 from '../../assets/icons/x-16.svg';
 import x20 from '../../assets/icons/x-20.svg';
@@ -43,6 +43,10 @@ interface NudgesProps {
 
 export function Nudges({ onClose, onViewReflection }: NudgesProps) {
   const [index, setIndex] = useState(0);
+  // Which way the cards are paging, so the new card slides in from that side.
+  const [dir, setDir] = useState<'open' | 'next' | 'prev'>('open');
+  // The shown card's height: the dots glide to sit just under it.
+  const [cardH, setCardH] = useState(0);
   // Answers stay put while paging between cards.
   const [memoryText, setMemoryText] = useState('');
   const [memoryPhoto, setMemoryPhoto] = useState<string | null>(null);
@@ -56,7 +60,21 @@ export function Nudges({ onClose, onViewReflection }: NudgesProps) {
     cardRef.current?.focus({ preventScroll: true });
   }, [index]);
 
-  const go = (i: number) => setIndex(Math.max(0, Math.min(CARD_COUNT - 1, i)));
+  useLayoutEffect(() => {
+    const card = cardRef.current;
+    if (!card) return;
+    setCardH(card.offsetHeight);
+    const ro = new ResizeObserver(() => setCardH(card.offsetHeight));
+    ro.observe(card);
+    return () => ro.disconnect();
+  }, [index]);
+
+  const go = (i: number) => {
+    const next = Math.max(0, Math.min(CARD_COUNT - 1, i));
+    if (next === index) return;
+    setDir(next > index ? 'next' : 'prev');
+    setIndex(next);
+  };
 
   const closeButton = (size: 16 | 20) => (
     <button type="button" className={styles.close} onClick={onClose} aria-label="Close">
@@ -77,109 +95,125 @@ export function Nudges({ onClose, onViewReflection }: NudgesProps) {
           <img className={styles.flip} src={caretRight} alt="" width={16} height={16} />
         </button>
 
-        {index === 0 && (
-          <section
-            key="memory"
-            ref={cardRef}
-            tabIndex={-1}
-            role="dialog"
-            aria-labelledby={titleId}
-            className={`${styles.card} ${styles.memory}`}
-          >
-            <div className={styles.head}>
-              <span className={`${styles.tag} ${styles.tagLarge}`}>Memory</span>
-              {closeButton(20)}
-            </div>
-            <h2 id={titleId} className={`${styles.title} ${styles.titleMemory}`}>
-              Did tonight remind you of someone or a memory you miss?
-            </h2>
-            <textarea
-              className={styles.answer}
-              placeholder="Write your answer..."
-              aria-label="Your answer"
-              value={memoryText}
-              onChange={(e) => setMemoryText(e.target.value)}
-            />
-            <PhotoBox
-              className={styles.uploadMemory}
-              photo={memoryPhoto}
-              onPhoto={setMemoryPhoto}
-              dark
-            />
-          </section>
-        )}
-
-        {index === 1 && (
-          <section
-            key="reflection"
-            ref={cardRef}
-            tabIndex={-1}
-            role="dialog"
-            aria-labelledby={titleId}
-            className={`${styles.card} ${styles.reflection}`}
-          >
-            <div className={styles.reflectionMain}>
-              <div className={styles.reflectionTop}>
-                <div className={styles.head}>
-                  <span className={styles.tag}>Reflection</span>
-                  {closeButton(16)}
-                </div>
-                <h2 id={titleId} className={styles.title}>
-                  Did you notice any new visitors
-                  <br />
-                  since last week?
-                </h2>
-              </div>
-              <TagList tags={tags} onAdd={(t) => setTags((all) => [...all, t])} />
-              <PhotoBox
-                className={styles.uploadReflection}
-                photo={reflectionPhoto}
-                onPhoto={setReflectionPhoto}
-              />
-            </div>
-            <button type="button" className={styles.primary} onClick={onViewReflection}>
-              View reflections
-            </button>
-          </section>
-        )}
-
-        {index === 2 && (
-          <section
-            key="news"
-            ref={cardRef}
-            tabIndex={-1}
-            role="dialog"
-            aria-labelledby={titleId}
-            className={`${styles.card} ${styles.news}`}
-          >
-            <div className={styles.newsTop}>
+        {/* All three cards share one centre, so the arrows and dots never jump. */}
+        <div className={styles.slot} data-dir={dir} style={{ '--card-h': `${cardH}px` } as CSSProperties}>
+          {index === 0 && (
+            <section
+              key="memory"
+              ref={cardRef}
+              tabIndex={-1}
+              role="dialog"
+              aria-labelledby={titleId}
+              className={`${styles.card} ${styles.memory}`}
+            >
               <div className={styles.head}>
-                <span className={`${styles.tag} ${styles.tagLarge}`}>{NEWS.label}</span>
+                <span className={`${styles.tag} ${styles.tagLarge}`}>Memory</span>
                 {closeButton(20)}
               </div>
-              <img className={styles.newsPhoto} src={newsPhoto} alt="Aerial view of a park path winding through green and white planting" />
-              <div className={styles.newsTitleBlock}>
-                <h2 id={titleId} className={`${styles.title} ${styles.titleNews}`}>
-                  {NEWS.title}
-                </h2>
-                <div className={styles.newsMeta}>
-                  <span className={styles.chip}>{NEWS.source}</span>
-                  <span className={styles.date}>{NEWS.date}</span>
+              <h2 id={titleId} className={`${styles.title} ${styles.titleMemory}`}>
+                Did tonight remind you of someone or a memory you miss?
+              </h2>
+              <textarea
+                className={styles.answer}
+                placeholder="Write your answer..."
+                aria-label="Your answer"
+                value={memoryText}
+                onChange={(e) => setMemoryText(e.target.value)}
+              />
+              <PhotoBox
+                className={styles.uploadMemory}
+                photo={memoryPhoto}
+                onPhoto={setMemoryPhoto}
+                dark
+              />
+            </section>
+          )}
+
+          {index === 1 && (
+            <section
+              key="reflection"
+              ref={cardRef}
+              tabIndex={-1}
+              role="dialog"
+              aria-labelledby={titleId}
+              className={`${styles.card} ${styles.reflection}`}
+            >
+              <div className={styles.reflectionMain}>
+                <div className={styles.reflectionTop}>
+                  <div className={styles.head}>
+                    <span className={styles.tag}>Reflection</span>
+                    {closeButton(16)}
+                  </div>
+                  <h2 id={titleId} className={styles.title}>
+                    Did you notice any new visitors
+                    <br />
+                    since last week?
+                  </h2>
+                </div>
+                <TagList tags={tags} onAdd={(t) => setTags((all) => [...all, t])} />
+                <PhotoBox
+                  className={styles.uploadReflection}
+                  photo={reflectionPhoto}
+                  onPhoto={setReflectionPhoto}
+                />
+              </div>
+              <button type="button" className={styles.primary} onClick={onViewReflection}>
+                View reflections
+              </button>
+            </section>
+          )}
+
+          {index === 2 && (
+            <section
+              key="news"
+              ref={cardRef}
+              tabIndex={-1}
+              role="dialog"
+              aria-labelledby={titleId}
+              className={`${styles.card} ${styles.news}`}
+            >
+              <div className={styles.newsTop}>
+                <div className={styles.head}>
+                  <span className={`${styles.tag} ${styles.tagLarge}`}>{NEWS.label}</span>
+                  {closeButton(20)}
+                </div>
+                <img className={styles.newsPhoto} src={newsPhoto} alt="Aerial view of a park path winding through green and white planting" />
+                <div className={styles.newsTitleBlock}>
+                  <h2 id={titleId} className={`${styles.title} ${styles.titleNews}`}>
+                    {NEWS.title}
+                  </h2>
+                  <div className={styles.newsMeta}>
+                    <span className={styles.chip}>{NEWS.source}</span>
+                    <span className={styles.date}>{NEWS.date}</span>
+                  </div>
                 </div>
               </div>
-            </div>
-            <p className={styles.excerpt}>{NEWS.excerpt}</p>
-            {NEWS.url ? (
-              <a className={`${styles.primary} ${styles.newsButton}`} href={NEWS.url} target="_blank" rel="noreferrer">
-                Read more on News
-              </a>
-            ) : (
-              <button type="button" className={`${styles.primary} ${styles.newsButton}`}>
-                Read more on News
-              </button>
-            )}
-          </section>
-        )}
+              <p className={styles.excerpt}>{NEWS.excerpt}</p>
+              {NEWS.url ? (
+                <a className={`${styles.primary} ${styles.newsButton}`} href={NEWS.url} target="_blank" rel="noreferrer">
+                  Read more on News
+                </a>
+              ) : (
+                <button type="button" className={`${styles.primary} ${styles.newsButton}`}>
+                  Read more on News
+                </button>
+              )}
+            </section>
+          )}
+
+          <div className={styles.dots} role="group" aria-label="Cards">
+            {CARD_NAMES.map((name, i) => (
+              <button
+                key={name}
+                type="button"
+                className={styles.dot}
+                aria-label={`${name} (${i + 1} of ${CARD_COUNT})`}
+                aria-current={i === index ? 'step' : undefined}
+                onClick={() => go(i)}
+              />
+            ))}
+          </div>
+        </div>
 
         <button
           type="button"
@@ -190,19 +224,6 @@ export function Nudges({ onClose, onViewReflection }: NudgesProps) {
         >
           <img src={caretRight} alt="" width={16} height={16} />
         </button>
-
-        <div className={styles.dots} role="group" aria-label="Cards">
-          {CARD_NAMES.map((name, i) => (
-            <button
-              key={name}
-              type="button"
-              className={styles.dot}
-              aria-label={`${name} (${i + 1} of ${CARD_COUNT})`}
-              aria-current={i === index ? 'step' : undefined}
-              onClick={() => go(i)}
-            />
-          ))}
-        </div>
       </div>
     </div>
   );

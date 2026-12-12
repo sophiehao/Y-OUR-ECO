@@ -8,6 +8,7 @@ import { GardenSidebar } from '../components/garden-entry/GardenSidebar';
 import { GardenLegend } from '../components/garden-entry/GardenLegend';
 import { Nudges } from '../components/nudges/Nudges';
 import { REFLECTIONS, entryForPlant } from '../data/entries';
+import plusIcon from '../assets/icons/plus-lightest-20.svg';
 import styles from './HomePage.module.css';
 
 /** "Open" lays the garden out as a landscape; "Cluster" gathers it on a sphere. */
@@ -43,9 +44,11 @@ interface HomePageProps {
   /** Greeting cards (memory, reflection, news) over the garden. */
   nudgesOpen: boolean;
   onCloseNudges: () => void;
+  /** Opens the Logging page's new-sighting form. */
+  onLogNewSighting: () => void;
 }
 
-export function HomePage({ nudgesOpen, onCloseNudges }: HomePageProps) {
+export function HomePage({ nudgesOpen, onCloseNudges, onLogNewSighting }: HomePageProps) {
   const [view, setView] = useState<EcosystemView>('terrain');
   const [hover, setHover] = useState<(PlantRef & { x: number; y: number }) | null>(null);
   const [selected, setSelected] = useState<PlantRef | null>(null);
@@ -112,6 +115,11 @@ export function HomePage({ nudgesOpen, onCloseNudges }: HomePageProps) {
       <div className={styles.topFade} aria-hidden="true" />
 
       <h1 className={styles.subtitle}>Explore your past notes</h1>
+
+      <button type="button" className={styles.logButton} onClick={onLogNewSighting}>
+        <img src={plusIcon} alt="" width={20} height={20} />
+        Log new sighting
+      </button>
 
       <div className={styles.toggle} data-view={view} role="group" aria-label="Garden layout">
         <span className={styles.highlight} aria-hidden="true" />

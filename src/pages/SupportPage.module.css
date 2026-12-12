@@ -39,6 +39,7 @@
   top: 611px;
   height: 900px;
   pointer-events: none;
+  animation: fade 1200ms var(--ease-out) backwards;
 }
 .background img {
   width: 100%;
@@ -66,6 +67,7 @@
   font-weight: 400;
   line-height: 1.2;
   white-space: nowrap;
+  animation: fade 700ms var(--ease-out) backwards;
 }
 
 /* ---- Support / News switch ("Logging toggle") ---- */
@@ -73,6 +75,7 @@
   position: absolute;
   left: 27px;
   top: 90px;
+  z-index: 10; /* above the News panels, which share this layer */
   display: flex;
   align-items: center;
   padding: 4px;
@@ -80,6 +83,8 @@
   border-radius: 4px;
 }
 .option {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -89,16 +94,25 @@
   font-size: 14px;
   line-height: 1.5;
   white-space: nowrap;
-  transition:
-    color 240ms var(--ease-out),
-    background-color 240ms var(--ease-out);
+  transition: color 240ms var(--ease-out);
 }
 .option:last-child {
   width: 77px;
 }
 .option[aria-pressed='true'] {
-  background: var(--color-neutral-lightest);
   color: var(--color-neutral-dark);
+}
+/* The grey pill slides under the chosen option, like the Default / Grid toggle. */
+.highlight {
+  position: absolute;
+  left: 0;
+  top: 4px;
+  bottom: 4px;
+  border-radius: 3px;
+  background: var(--color-neutral-lightest);
+  transition:
+    transform 320ms var(--ease-out),
+    width 320ms var(--ease-out);
 }
 .option[aria-pressed='false']:hover {
   color: var(--color-neutral-medium);
@@ -119,10 +133,21 @@
   font-size: 14px;
   line-height: 1.5;
   white-space: nowrap;
-  transition: background-color var(--dur-lift) var(--ease-out);
+  transition:
+    background-color var(--dur-lift) var(--ease-out),
+    scale 160ms var(--ease-out);
+}
+.darkButton img {
+  transition: translate var(--dur-lift) var(--ease-out);
 }
 .darkButton:hover {
   background: var(--color-neutral-dark);
+}
+.darkButton:hover img {
+  translate: 0 -2px;
+}
+.darkButton:active {
+  scale: 0.97;
 }
 
 .pastButtons {
@@ -132,6 +157,7 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
+  animation: rise 520ms var(--ease-out) 60ms backwards;
 }
 
 /* ---- Habitat profile sentences ---- */
@@ -143,6 +169,20 @@
   align-items: flex-start;
   gap: 46px;
   transform: translateX(-50%);
+  animation: rise 560ms var(--ease-out) 120ms backwards;
+}
+/* The sentence lines arrive one after another, like being written in. */
+.sentences > .line {
+  animation: rise 520ms var(--ease-out) backwards;
+}
+.sentences > .line:nth-child(1) {
+  animation-delay: 180ms;
+}
+.sentences > .line:nth-child(2) {
+  animation-delay: 260ms;
+}
+.sentences > .line:nth-child(3) {
+  animation-delay: 340ms;
 }
 .sentences {
   display: flex;
@@ -239,6 +279,26 @@
 .stack {
   position: relative;
   flex: none;
+  animation: rise 680ms var(--ease-out) 300ms backwards;
+}
+.stackTips {
+  animation-delay: 400ms;
+}
+/* Once a sheet lands, the sheet behind it fans out to its tilt. */
+.stack .backSheet {
+  animation: fan var(--dur-fan) var(--ease-out) 620ms backwards;
+}
+.stackTips .backSheet {
+  animation-delay: 720ms;
+}
+/* ...and the paperclip slides on. */
+.paperclip {
+  animation: clip-on 520ms var(--ease-out) 780ms backwards;
+}
+.stackTips .paperclip {
+  animation-delay: 880ms;
+}
+.stack {
   width: 556.108px;
   height: 520px;
 }
@@ -326,6 +386,15 @@
   padding: 12px 10px;
   border: 1px solid var(--color-neutral-light);
   border-radius: 4px;
+  transition:
+    border-color var(--dur-lift) var(--ease-out),
+    background-color var(--dur-lift) var(--ease-out);
+}
+.plant:hover {
+  border-color: var(--color-neutral-medium);
+}
+.plant:has(.check:checked) {
+  background: var(--color-neutral-lightest);
 }
 .check {
   flex: none;
@@ -337,6 +406,10 @@
   background: transparent;
   appearance: none;
   cursor: pointer;
+  transition: scale 160ms var(--ease-out);
+}
+.check:active {
+  scale: 0.85;
 }
 .check:checked {
   background:
@@ -344,6 +417,7 @@
       center / 14px no-repeat,
     var(--color-neutral-black);
   border-color: var(--color-neutral-black);
+  animation: pop 280ms var(--ease-out);
 }
 .plantPhoto {
   flex: none;
@@ -476,6 +550,7 @@
   flex-direction: column;
   gap: 12px;
   margin-top: 14px;
+  animation: drop 320ms var(--ease-out);
 }
 .avoidList[hidden] {
   display: none;
@@ -492,6 +567,12 @@
   width: 262px;
 }
 .sideCard {
+  animation: rise 560ms var(--ease-out) 200ms backwards;
+}
+.sideCard + .sideCard {
+  animation-delay: 280ms;
+}
+.sideCard {
   display: flex;
   flex-direction: column;
   gap: 26px;
@@ -504,9 +585,62 @@
   line-height: 1.5;
 }
 
+/* ---- Motion ---- */
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 16px;
+  }
+}
+@keyframes fan {
+  from {
+    rotate: 3.16deg; /* cancels the -3.16deg tilt: starts square under the sheet */
+  }
+}
+@keyframes clip-on {
+  from {
+    opacity: 0;
+    translate: 0 -14px;
+  }
+}
+@keyframes pop {
+  50% {
+    scale: 1.18;
+  }
+}
+@keyframes drop {
+  from {
+    opacity: 0;
+    translate: 0 -6px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .background,
+  .subtitle,
+  .pastButtons,
+  .profile,
+  .sentences > .line,
+  .stack,
+  .stack .backSheet,
+  .paperclip,
+  .check:checked,
+  .avoidList,
+  .sideCard {
+    animation: none;
+  }
   .option,
-  .avoidCaret {
+  .highlight,
+  .avoidCaret,
+  .darkButton,
+  .darkButton img,
+  .plant,
+  .check {
     transition: none;
   }
 }

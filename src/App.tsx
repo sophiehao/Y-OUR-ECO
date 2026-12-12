@@ -3,7 +3,7 @@ import { Navigation, type NavSection } from './components/navigation/Navigation'
 import { useNavSection } from './components/navigation/useNavSection';
 import { Stage } from './components/stage/Stage';
 import { HomePage } from './pages/HomePage';
-import { LoggingPage } from './pages/LoggingPage';
+import { LoggingPage, openNewLogOnArrival } from './pages/LoggingPage';
 import { SupportPage } from './pages/SupportPage';
 import styles from './App.module.css';
 import backgroundImage from './assets/ui/background.png';
@@ -26,6 +26,11 @@ export function App() {
     setNudgesOpen(true);
   };
   const closeNudges = useCallback(() => setNudgesOpen(false), []);
+  // Home's "Log new sighting" button: go to Logging with the new-log form open.
+  const logNewSighting = () => {
+    openNewLogOnArrival();
+    selectSection('logging');
+  };
 
   return (
     <Stage>
@@ -36,7 +41,7 @@ export function App() {
       <Navigation current={section} onSelect={selectSection} onCheckIn={openNudges} />
 
       {section === 'home' ? (
-        <HomePage nudgesOpen={nudgesOpen} onCloseNudges={closeNudges} />
+        <HomePage nudgesOpen={nudgesOpen} onCloseNudges={closeNudges} onLogNewSighting={logNewSighting} />
       ) : section === 'logging' ? (
         <LoggingPage />
       ) : section === 'community' ? (

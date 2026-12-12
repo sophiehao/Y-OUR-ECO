@@ -32,6 +32,7 @@ export interface ReflectionEntry {
   time: string;
   /** Written reflection, e.g. on conservation in your yard or area. */
   body?: string;
+  photo?: string;
 }
 
 export const MEMORIES: MemoryEntry[] = [

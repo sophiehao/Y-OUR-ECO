@@ -25,6 +25,12 @@ const INERT = { inert: '' } as object;
 const EXIT_MS = 200;
 const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+// Set by Home's "Log new sighting" button so the form opens when this page mounts.
+let pendingNewLog = false;
+export function openNewLogOnArrival() {
+  pendingNewLog = true;
+}
+
 /** The logging page (binoculars in the nav): every logged sighting, by folder. */
 export function LoggingPage() {
   // `selected` follows the toggle at once; `shown` switches once the
@@ -70,6 +76,11 @@ export function LoggingPage() {
   const closeNewLog = useCallback(() => {
     setCreating(false);
     newLogTrigger.current?.focus({ preventScroll: true });
+  }, []);
+  useEffect(() => {
+    if (!pendingNewLog) return;
+    pendingNewLog = false;
+    setCreating(true);
   }, []);
 
   return (

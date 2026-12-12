@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import magnifyingGlass from '../../assets/news/magnifying-glass-24.svg';
 import funnel from '../../assets/news/funnel-24.svg';
 import {
@@ -101,8 +101,13 @@ export function NewsView() {
           </div>
         </div>
 
-        {articles.map((a) => (
-          <article key={a.id} className={styles.article} data-featured={a.featured || undefined}>
+        {articles.map((a, i) => (
+          <article
+            key={a.id}
+            className={styles.article}
+            data-featured={a.featured || undefined}
+            style={{ '--i': i } as CSSProperties}
+          >
             <img className={styles.articleImage} src={a.image} alt="" width={303} height={239} />
             <div className={styles.articleText}>
               <div className={styles.articleHead}>

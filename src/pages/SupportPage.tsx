@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import backgroundImage from '../assets/ui/support-background.png';
 import paperclip from '../assets/ui/paperclip-tall.svg';
 import penLight from '../assets/icons/pen-light-20.svg';
@@ -40,6 +40,14 @@ export function SupportPage() {
   const closeGallery = useCallback(() => setGallery(null), []);
   const p = HABITAT_PROFILE;
 
+  // Slide the toggle's pill under the chosen option.
+  const toggleRef = useRef<HTMLDivElement>(null);
+  const [pill, setPill] = useState({ x: 4, w: 0 });
+  useLayoutEffect(() => {
+    const on = toggleRef.current?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (on) setPill({ x: on.offsetLeft, w: on.offsetWidth });
+  }, [tab]);
+
   return (
     <main className={styles.page}>
       {tab === 'support' && (
@@ -52,7 +60,12 @@ export function SupportPage() {
       <div className={styles.content} data-tab={tab}>
         {tab === 'support' && <h1 className={styles.subtitle}>Let’s help you discover more species in your yard.</h1>}
 
-        <div className={styles.toggle} role="group" aria-label="Section" data-tab={tab}>
+        <div ref={toggleRef} className={styles.toggle} role="group" aria-label="Section" data-tab={tab}>
+          <span
+            className={styles.highlight}
+            aria-hidden="true"
+            style={{ width: pill.w, transform: `translateX(${pill.x}px)` }}
+          />
           <button
             type="button"
             className={styles.option}

@@ -16,6 +16,23 @@
   align-items: center;
   gap: 28px;
   transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.row > * {
+  pointer-events: auto;
+}
+/* One fixed slot (as wide and tall as the largest card) that every card is
+   centred in: the arrows and the centre stay put while paging. */
+.slot {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 555px;
+  height: 665px;
+  pointer-events: none;
+}
+.slot > * {
   pointer-events: auto;
 }
 
@@ -44,17 +61,19 @@
   transform: scaleX(-1);
 }
 
+/* The dots sit 22px under whichever card is showing, and glide when it changes size. */
 .dots {
   position: absolute;
   left: 50%;
-  top: calc(100% + 22px);
+  top: calc(50% + var(--card-h, 665px) / 2 + 22px);
   display: flex;
-  gap: 15px;
+  gap: 10px;
   transform: translateX(-50%);
+  transition: top 520ms var(--ease-out);
 }
 .dot {
-  width: 16px;
-  height: 16px;
+  width: 8px;
+  height: 8px;
   padding: 0;
   border-radius: 50%;
   background: var(--color-neutral-white);
@@ -77,12 +96,31 @@
   -webkit-backdrop-filter: blur(20px);
   backdrop-filter: blur(20px);
   outline: none;
-  animation: card-in 220ms var(--ease-out) both;
+  animation: card-open 560ms var(--ease-out) both;
 }
-@keyframes card-in {
+/* Paging: the new card glides in from the side you're heading to. */
+.slot[data-dir='next'] > .card {
+  animation-name: card-from-right;
+}
+.slot[data-dir='prev'] > .card {
+  animation-name: card-from-left;
+}
+@keyframes card-open {
   from {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(14px) scale(0.985);
+  }
+}
+@keyframes card-from-right {
+  from {
+    opacity: 0;
+    transform: translateX(36px) scale(0.985);
+  }
+}
+@keyframes card-from-left {
+  from {
+    opacity: 0;
+    transform: translateX(-36px) scale(0.985);
   }
 }
 
@@ -323,7 +361,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .card {
+  .card,
+  .slot > .card {
     animation: none;
+  }
+  .dots {
+    transition: none;
   }
 }

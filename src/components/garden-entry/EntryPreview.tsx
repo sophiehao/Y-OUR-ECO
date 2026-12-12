@@ -75,15 +75,25 @@ export const EntryPreview = forwardRef<HTMLElement, EntryPreviewProps>(function 
             {item.entry.body && <p className={styles.text}>{item.entry.body}</p>}
             {item.entry.photo && (
               <div className={styles.photo}>
-                <img src={item.entry.photo} alt="" style={item.entry.photoCrop} className={styles.photoCrop} />
+                <img
+                  src={item.entry.photo}
+                  alt=""
+                  style={item.entry.photoCrop}
+                  className={item.entry.photoCrop ? styles.photoCrop : styles.photoCover}
+                />
               </div>
             )}
           </div>
         )}
 
-        {item.kind === 'reflection' && item.entry.body && (
+        {item.kind === 'reflection' && (item.entry.body || item.entry.photo) && (
           <div className={styles.story}>
-            <p className={styles.text}>{item.entry.body}</p>
+            {item.entry.body && <p className={styles.text}>{item.entry.body}</p>}
+            {item.entry.photo && (
+              <div className={styles.photo}>
+                <img src={item.entry.photo} alt="" className={styles.photoCover} />
+              </div>
+            )}
           </div>
         )}
       </div>

@@ -49,6 +49,42 @@
   pointer-events: none;
 }
 
+/* "Log new sighting" (Figma 940:32105): top right, lined up with the cards button above. */
+.logButton {
+  position: absolute;
+  right: 31px;
+  top: 81px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 24px 8px 16px;
+  border: 1px solid var(--color-neutral-black);
+  background: var(--color-neutral-black);
+  color: var(--color-bg-light);
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.5;
+  letter-spacing: -0.154px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-lift) var(--ease-out),
+    scale var(--dur-lift) var(--ease-out);
+}
+.logButton img {
+  transition: rotate var(--dur-lift) var(--ease-out);
+}
+.logButton:hover {
+  background: var(--color-neutral-dark);
+}
+.logButton:hover img {
+  rotate: 90deg;
+}
+.logButton:active {
+  scale: 0.97;
+}
+
 .subtitle {
   position: absolute;
   left: 50%;

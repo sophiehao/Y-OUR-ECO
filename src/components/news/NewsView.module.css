@@ -1,8 +1,18 @@
 /* Support > News (Figma 728:4032). Positions are design pixels on the 1728-wide stage. */
 
-/* No box of its own: the panels below are placed on the page as before. */
+/*
+ * The News tab. Panels are placed in design pixels as in Figma 728:4032 at
+ * 1728 wide. The middle column (feed or full article) stretches between the
+ * side panels and is centred on the page when there's room, up to 1100 wide.
+ * On narrower stages the causes panel moves under the partners on the left.
+ */
 .root {
-  display: contents;
+  --mid-left: 373px; /* partners' right edge + gap */
+  --mid-right: 432px; /* causes panel + gap */
+  --mid-max: 1100px;
+  position: relative;
+  min-height: 100%;
+  container: news / inline-size;
 }
 
 /* ---- Partner organizations (left) ---- */
@@ -17,6 +27,7 @@
   border: 1px solid var(--color-neutral-light);
   border-radius: 4px;
   background: var(--color-bg-light);
+  animation: panel-in 600ms var(--ease-out) 60ms backwards;
 }
 .partnersTitle {
   margin: 0;
@@ -61,18 +72,22 @@
 }
 
 /* ---- News feed (middle) ---- */
-.feed {
+.feed,
+.full {
   position: absolute;
-  left: calc(50% - 29.5px);
+  left: max(var(--mid-left), calc((100% - var(--mid-max)) / 2));
+  right: max(var(--mid-right), calc((100% - var(--mid-max)) / 2));
+}
+.feed {
   top: 125px;
   display: flex;
   flex-direction: column;
   gap: 24px;
-  width: 923px;
   padding-bottom: 40px;
-  transform: translateX(-50%);
+  container: feed / inline-size;
 }
 .filters {
+  animation: rise 520ms var(--ease-out) both;
   display: flex;
   flex-direction: column;
   gap: 18px;
@@ -119,8 +134,10 @@
 
 .topics {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
+  gap: 12px;
 }
 .topic {
   padding: 8px 16px;
@@ -132,7 +149,11 @@
   white-space: nowrap;
   transition:
     background-color var(--dur-lift) var(--ease-out),
-    color var(--dur-lift) var(--ease-out);
+    color var(--dur-lift) var(--ease-out),
+    scale 160ms var(--ease-out);
+}
+.topic:active {
+  scale: 0.96;
 }
 .topic:hover {
   color: var(--color-neutral-black);
@@ -152,11 +173,25 @@
   border: 1px solid var(--color-neutral-light);
   border-radius: 4px;
   background: var(--color-bg-light);
-  transition: border-color var(--dur-lift) var(--ease-out);
+  transition:
+    border-color var(--dur-lift) var(--ease-out),
+    translate var(--dur-lift) var(--ease-out),
+    box-shadow var(--dur-lift) var(--ease-out);
+  /* Cards come in one after another (--i is the card's place in the feed). */
+  animation: rise 560ms var(--ease-out) calc(80ms + var(--i, 0) * 70ms) backwards;
 }
+/* Hovering lifts the card off the page a little. */
 .article:hover,
 .article:has(.articleLink:focus-visible) {
   border-color: var(--color-neutral-medium);
+  translate: 0 -3px;
+  box-shadow: 0 10px 24px -14px rgba(44, 38, 32, 0.35);
+}
+.articleImage {
+  transition: filter var(--dur-lift) var(--ease-out);
+}
+.article:hover .articleImage {
+  filter: saturate(1.12) brightness(1.03);
 }
 /* The title's button stretches over the whole card, so anywhere on it opens the article. */
 .articleLink {
@@ -199,9 +234,10 @@
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
+  gap: 16px;
 }
 .articleTitle {
-  width: 477px;
+  flex: 0 1 477px;
   margin: 0;
   color: var(--color-black);
   font-family: var(--font-heading);
@@ -224,8 +260,10 @@
 }
 .tagRow {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
+  gap: 12px;
 }
 .featuredTag {
   display: inline-flex;
@@ -239,6 +277,10 @@
   font-size: 12px;
   line-height: 1.5;
   white-space: nowrap;
+}
+/* The shooting star gives a small twinkle now and then. */
+.featuredTag img {
+  animation: twinkle 4.8s var(--ease-out) 1.2s infinite;
 }
 .tags {
   display: flex;
@@ -294,6 +336,7 @@
   border: 1px solid var(--color-neutral-light);
   border-radius: 4px;
   background: var(--color-bg-light);
+  animation: panel-in 600ms var(--ease-out) 140ms backwards;
 }
 .causesTitle {
   width: 295px;
@@ -323,6 +366,10 @@
   border: 1px solid var(--color-neutral-light);
   border-radius: 3px;
   background: var(--color-bg-light);
+  transition: border-color var(--dur-lift) var(--ease-out);
+}
+.cause:hover {
+  border-color: var(--color-neutral-medium);
 }
 .causeImage {
   flex: none;
@@ -336,7 +383,8 @@
   display: flex;
   flex-direction: column;
   gap: 3px;
-  width: 219px;
+  flex: 1;
+  min-width: 0;
   font-size: 14px;
   line-height: 1.5;
 }
@@ -355,15 +403,26 @@
 
 /* ---- Full article (Figma 1020:5232), in place of the feed ---- */
 .full {
-  position: absolute;
-  left: 380px;
   top: 120px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 24px;
-  width: 903px;
   padding-bottom: 60px;
+  container: article / inline-size;
+}
+/* The article settles in piece by piece: Back, photo, title, then the text. */
+.back {
+  animation: rise 420ms var(--ease-out) both;
+}
+.hero {
+  animation: hero-in 900ms var(--ease-out) 60ms backwards;
+}
+.fullTitleBlock {
+  animation: rise 560ms var(--ease-out) 160ms backwards;
+}
+.fullBody {
+  animation: rise 620ms var(--ease-out) 260ms backwards;
 }
 .back {
   display: inline-flex;
@@ -378,8 +437,14 @@
   line-height: 1.5;
   transition: border-color var(--dur-lift) var(--ease-out);
 }
+.back img {
+  transition: translate var(--dur-lift) var(--ease-out);
+}
 .back:hover {
   border-color: var(--color-neutral-medium);
+}
+.back:hover img {
+  translate: -3px 0;
 }
 .fullMain {
   display: flex;
@@ -395,7 +460,8 @@
 .hero {
   display: block;
   width: 100%;
-  height: 289px;
+  height: auto;
+  aspect-ratio: 903 / 289; /* grows with the column */
   border: 1px solid var(--color-neutral-light);
   border-radius: 4px;
   object-fit: cover;
@@ -408,10 +474,11 @@
 .fullTitleRow {
   display: flex;
   align-items: flex-start;
-  gap: 72px;
+  justify-content: space-between;
+  gap: clamp(24px, 8cqi, 72px);
 }
 .fullTitle {
-  width: 743px;
+  flex: 0 1 743px;
   margin: 0;
   color: var(--color-black);
   font-family: var(--font-heading);
@@ -422,9 +489,11 @@
 }
 .fullTagRow {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  width: 882px;
+  gap: 12px;
+  width: calc(100% - 21px); /* 882 of 903 in the design */
 }
 .fullTags {
   display: flex;
@@ -435,6 +504,7 @@
   min-width: 0;
 }
 .fullBody {
+  width: 100%;
   display: flex;
   flex-direction: column;
   gap: 48px;
@@ -456,10 +526,13 @@
   line-height: 1.5;
 }
 .figure {
+  max-width: 100%;
   margin: 0;
 }
 .figure img {
   display: block;
+  max-width: 100%;
+  height: auto;
   border: 1px solid var(--color-neutral-light);
   border-radius: 4px;
   object-fit: cover;
@@ -471,7 +544,7 @@
   line-height: 1.5;
 }
 .rule {
-  width: 888.5px;
+  width: calc(100% - 14.5px); /* 888.5 of 903 in the design */
   margin: 0;
   border: 0;
   border-top: 1px solid var(--color-neutral-light);
@@ -493,7 +566,13 @@
   line-height: 1.5;
   white-space: nowrap;
   text-decoration: none;
-  transition: opacity 160ms var(--ease-out);
+  transition:
+    opacity 160ms var(--ease-out),
+    scale 160ms var(--ease-out);
+}
+.darkButton:active,
+.lightButton:active {
+  scale: 0.97;
 }
 .darkButton {
   background: var(--color-neutral-black);
@@ -508,10 +587,121 @@
   opacity: 0.85;
 }
 
+/* ---- Breakpoints (stage widths in design pixels) ---- */
+
+/* Wide column: slightly larger article type so it doesn't look small. */
+@container article (min-width: 1000px) {
+  .fullTitle {
+    font-size: 34px;
+  }
+  .paragraphs,
+  .figure figcaption {
+    font-size: 16px;
+  }
+}
+
+/* Narrower stage: causes go under the partners, so the middle has room. */
+@container news (max-width: 1599px) {
+  .feed,
+  .full {
+    --mid-right: 40px;
+  }
+  .causes {
+    left: 35px;
+    right: auto;
+    top: 534px;
+    width: 300px;
+    align-items: stretch;
+    padding: 16px;
+  }
+  .causesTitle {
+    width: auto;
+  }
+  .causeList {
+    width: auto;
+    gap: 12px;
+  }
+  .cause {
+    height: auto;
+    padding: 12px;
+  }
+}
+
+/* When the topic chips wrap, they line up from the left. */
+@container feed (max-width: 900px) {
+  .topics {
+    justify-content: flex-start;
+  }
+}
+
+/* Narrow feed: smaller card photos. */
+@container feed (max-width: 820px) {
+  .articleImage {
+    width: 220px;
+    height: 200px;
+  }
+  .articleTitle,
+  .article[data-featured] .articleTitle {
+    font-size: 20px;
+  }
+}
+
+/* ---- Motion ---- */
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 16px;
+  }
+}
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+}
+@keyframes hero-in {
+  from {
+    opacity: 0;
+    scale: 1.015;
+  }
+}
+@keyframes twinkle {
+  0%,
+  86%,
+  100% {
+    rotate: 0deg;
+    scale: 1;
+  }
+  90% {
+    rotate: -14deg;
+    scale: 1.2;
+  }
+  95% {
+    rotate: 6deg;
+    scale: 0.95;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .partners,
+  .causes,
+  .filters,
+  .article,
+  .back,
+  .hero,
+  .fullTitleBlock,
+  .fullBody,
+  .featuredTag img {
+    animation: none;
+  }
   .topic,
   .article,
-  .back {
+  .articleImage,
+  .back,
+  .back img,
+  .cause,
+  .darkButton,
+  .lightButton {
     transition: none;
   }
 }
