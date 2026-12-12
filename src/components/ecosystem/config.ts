@@ -27,6 +27,7 @@ export const ECOSYSTEM_CONFIG = {
   nMems: 45, // Memories (lichen)
   nRefs: 40, // Reflections (mushrooms)
   sizeVar: 65, // Plant size variety, %
+  heightEven: 70, // Evens out stem heights so no plant towers over the rest, %
   radius: 100, // Sphere radius
 
   // Terrain
@@ -35,7 +36,26 @@ export const ECOSYSTEM_CONFIG = {
   tGrid: 30, // Ground grid, %
 
   // Logs
-  logSize: 1,
+  logSize: 1.3,
+  // Plant shape, after Sophie's umbellifer / sea-holly references: a tall
+  // arcing stem topped by an umbel (rays fanning into a flat-topped dome),
+  // with side stems that leave at leafy nodes and curve back up.
+  logHeight: 0.085, // Main stem height (share of the sphere radius)
+  logLean: 18, // Most the stem leans off upright, degrees
+  logBend: 22, // How much the stem arcs over its height, degrees
+  logWobble: 10, // Small random kinks along stems, degrees
+  sideStems: 3, // Side stems per plant (average)
+  sideAngle: 62, // Angle side stems leave at, degrees (they curve back up)
+  sideLength: 1.1, // Side stem length, relative to the main stem
+  sideRise: 45, // How strongly side stems curve back upward, %
+  nodeLeaves: 75, // Chance of a small leaf where a side stem leaves, %
+  umbelSize: 0.052, // Umbel ray length (share of the sphere radius)
+  rays: 9, // Rays per umbel
+  umbelOpen: 76, // How wide the rays fan out, degrees from upright
+  compound: 60, // Chance an umbel's rays end in little umbels of their own, %
+  umbellet: 0.28, // Little umbel ray length, relative to the umbel rays
+  // The prototype's branching settings below no longer change the look; they
+  // stay so the random sequence (and so every other plant) is unchanged.
   flat: 80, // Canopy flatness, %
   length: 0.1, // Canopy width
   stem: 0.06, // Stem height
@@ -43,10 +63,15 @@ export const ECOSYSTEM_CONFIG = {
   branchiness: 3.6,
   spread: 45, // Branch spread, degrees
   curve: 10, // Curviness, degrees
-  tip: 0.75, // Disk size
-  diskH: 0.22, // Disk thickness
-  lift: 2.5, // Disk lift
-  mix: 12, // Disk colour mixing, %
+  // Branch tips: thistle-like heads (a knobbly bud in a collar of spiky bracts),
+  // after Sophie's sea-holly reference. They replaced the prototype's flat disks.
+  tip: 0.75, // Tip size (overall scale of each head)
+  tipHead: 1, // Bud size, relative to the tip
+  tipBract: 1.3, // Spiky collar length, relative to the tip
+  tipVar: 35, // Size variety between tips, %
+  tipLean: 22, // Most a head leans off upright, degrees
+  lift: 2.5, // Prototype tip lift (only keeps the random sequence; see above)
+  mix: 12, // Tip colour mixing, %
 
   // Memories
   memSize: 1,
@@ -59,6 +84,7 @@ export const ECOSYSTEM_CONFIG = {
   // Reflections
   refSize: 1,
   stalkH: 0.22,
+  stalkScale: 0.6, // Mushroom stalk height, relative to the prototype's (caps keep their size)
   caps: 9,
   capSize: 1,
   capWave: 45, // %
@@ -96,6 +122,13 @@ export const ECOSYSTEM_CONFIG = {
   hoverHitScale: 0.5, // How much of a plant's outer bounds counts as "on" it (0–1)
   zoomFraming: 4.2, // Camera distance on click, in plant radii (smaller = closer)
   zoomDuration: 900, // Zoom in/out time, ms
+
+  // Focus on the selected plant
+  glowColor: 0xffe27a, // Soft yellow glow around the selected plant
+  glowStrength: 0.55, // How strong the glow is (0–1)
+  glowSize: 14, // How far the glow spreads, in screen pixels
+  dimOthers: 0.9, // Opacity of all other plants while one is selected (1 = no fade)
+  focusFade: 500, // Time for the glow and fade to come in/out, ms
 
   // Render resolution. The canvas is drawn at the real on-screen pixel size
   // (so it stays crisp when the stage is scaled up on a big screen), capped at

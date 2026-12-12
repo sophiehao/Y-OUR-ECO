@@ -111,5 +111,4 @@ export const EXTRA_REFLECTIONS: ReflectionEntry[] = REFLECTION_ROWS.map(([prompt
   date,
   time,
   body,
-  colors: [],
 }));

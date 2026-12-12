@@ -14,14 +14,14 @@
   top: 538.5px;
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 28px;
   transform: translate(-50%, -50%);
   pointer-events: auto;
 }
 
 .arrow {
   display: flex;
-  padding: 16px 8px;
+  padding: 26px 12px;
   border: 1px solid var(--color-bg-light);
   border-radius: 4px;
   background: linear-gradient(
@@ -47,14 +47,14 @@
 .dots {
   position: absolute;
   left: 50%;
-  top: calc(100% + 16px);
+  top: calc(100% + 22px);
   display: flex;
-  gap: 8px;
+  gap: 15px;
   transform: translateX(-50%);
 }
 .dot {
-  width: 10px;
-  height: 10px;
+  width: 16px;
+  height: 16px;
   padding: 0;
   border-radius: 50%;
   background: var(--color-neutral-white);
@@ -69,11 +69,9 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  width: 440px;
-  padding: 20px 24px 24px;
   overflow: clip;
   border: 1px solid var(--color-neutral-white);
-  border-radius: 10px;
+  border-radius: 12px;
   background: linear-gradient(180deg, var(--color-glass) 15.865%, rgba(255, 255, 255, 0.3));
   /* The lower, clearer half of the glass blurs the garden behind it. */
   -webkit-backdrop-filter: blur(20px);
@@ -110,7 +108,7 @@
   white-space: nowrap;
 }
 .tagLarge {
-  padding: 4px 8px;
+  padding: 8px 16px;
 }
 
 .title {
@@ -140,8 +138,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  padding: 6px 20px 6px 14px;
+  gap: 10px;
+  padding: 8px 24px 8px 16px;
   border: 1px solid var(--color-neutral-black);
   font-size: 14px;
   line-height: 1.5;
@@ -182,16 +180,26 @@
   object-fit: cover;
 }
 
-/* ---- Memory (Nudge 4) ---- */
+/* ---- Memory (Nudge 4): 539 × 593 ---- */
+.memory {
+  width: 539px;
+  padding: 34px 33px 70px;
+}
+/* The close button sits in the corner, 24px down and 25px in. */
+.memory .close {
+  position: absolute;
+  top: 24px;
+  right: 25px;
+}
 .titleMemory {
-  margin-top: 12px;
+  margin-top: 14px;
   color: var(--color-neutral-black);
 }
 .answer {
   width: 100%;
-  height: 96px;
-  margin-top: 20px;
-  padding: 12px 16px;
+  height: 149px;
+  margin-top: 46px;
+  padding: 20px;
   border: 1px solid var(--color-field-border);
   border-radius: 4px;
   background: var(--color-field);
@@ -205,18 +213,20 @@
   color: var(--color-placeholder);
 }
 .uploadMemory {
-  margin-top: 12px;
-  padding: 28px 24px;
+  margin-top: 23px;
+  padding: 60px 120px;
 }
 
-/* ---- Reflection (Nudge 5) ---- */
+/* ---- Reflection (Nudge 5): 471px content, 30px in ---- */
 .reflection {
-  gap: 20px;
+  gap: 32px;
+  width: 533px;
+  padding: 30px 30px 35px; /* the frame is 547px tall, which leaves 35px under the button */
 }
 .reflectionMain {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 24px;
 }
 .reflectionTop {
   display: flex;
@@ -226,7 +236,8 @@
 .tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 13px;
+  width: 400px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -234,14 +245,11 @@
 .tags > li {
   display: flex;
 }
-.tags .chip {
-  padding: 4px 12px;
-}
 .addChip {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 3px 12px 3px 8px;
+  gap: 8px;
+  padding: 7px 16px 7px 12px; /* 8px less the 1px border */
   border: 1px solid var(--color-neutral-medium);
   border-radius: 2px;
   background: transparent;
@@ -252,7 +260,7 @@
 }
 .addInput {
   width: 120px;
-  padding-left: 8px;
+  padding-left: 12px;
   font: inherit;
   font-size: 12px;
 }
@@ -260,25 +268,27 @@
   color: var(--color-placeholder);
 }
 .uploadReflection {
-  padding: 28px 24px;
+  padding: 70px 120px;
 }
 .reflection > .primary {
   width: 100%;
 }
 
-/* ---- News (Nudge 6) ---- */
+/* ---- News (Nudge 6): 555px wide, 488px content ---- */
 .news {
-  gap: 16px;
+  gap: 24px;
+  width: 555px;
+  padding: 18px 34px 31px 31px;
 }
 .newsTop {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 16px;
 }
 .newsPhoto {
   display: block;
   width: 100%;
-  height: 180px;
+  height: 241px;
   border: 1px solid var(--color-neutral-medium);
   border-radius: 4px;
   object-fit: cover;
@@ -286,32 +296,27 @@
 .newsTitleBlock {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 21px;
+  margin-right: -15px; /* headline and date run 503px wide, past the 488px photo and button */
 }
 .newsMeta {
   display: flex;
   align-items: center;
   justify-content: space-between;
 }
-.newsMeta .chip {
-  padding: 4px 12px;
-}
 .date {
-  color: var(--color-neutral-medium);
-  font-size: 12px;
+  color: var(--color-neutral-black);
+  font-size: 14px;
   line-height: 1.5;
   opacity: 0.6;
 }
 .excerpt {
-  display: -webkit-box;
+  max-width: 471px;
   margin: 0;
-  overflow: hidden;
   color: var(--color-neutral-dark);
   font-size: 14px;
   line-height: 1.5;
   opacity: 0.6;
-  -webkit-line-clamp: 4;
-  -webkit-box-orient: vertical;
 }
 .newsButton {
   width: 100%;

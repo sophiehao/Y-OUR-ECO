@@ -1,5 +1,10 @@
 /* Support > News (Figma 728:4032). Positions are design pixels on the 1728-wide stage. */
 
+/* No box of its own: the panels below are placed on the page as before. */
+.root {
+  display: contents;
+}
+
 /* ---- Partner organizations (left) ---- */
 .partners {
   position: absolute;
@@ -138,6 +143,7 @@
 }
 
 .article {
+  position: relative;
   display: flex;
   align-items: flex-start;
   gap: 19px;
@@ -146,6 +152,28 @@
   border: 1px solid var(--color-neutral-light);
   border-radius: 4px;
   background: var(--color-bg-light);
+  transition: border-color var(--dur-lift) var(--ease-out);
+}
+.article:hover,
+.article:has(.articleLink:focus-visible) {
+  border-color: var(--color-neutral-medium);
+}
+/* The title's button stretches over the whole card, so anywhere on it opens the article. */
+.articleLink {
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+}
+.articleLink::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+}
+.articleLink:focus-visible {
+  outline: none;
 }
 .articleImage {
   flex: none;
@@ -182,7 +210,33 @@
   line-height: 1.2;
 }
 .date {
+  color: var(--color-neutral-medium);
   font-size: 14px;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+/* The featured article: smaller headline, the Featured tag on the right, darker text. */
+.article[data-featured] .articleTitle {
+  font-size: 20px;
+}
+.article[data-featured] .summary {
+  color: var(--color-neutral-dark);
+}
+.tagRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.featuredTag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 8px 16px;
+  border-radius: 2px;
+  background: var(--color-light-green);
+  color: var(--color-neutral-black);
+  font-size: 12px;
   line-height: 1.5;
   white-space: nowrap;
 }
@@ -218,6 +272,7 @@
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 5;
   overflow: hidden;
+  color: var(--color-black);
   font-size: 14px;
   line-height: 1.5;
 }
@@ -236,7 +291,7 @@
   align-items: center;
   gap: 20px;
   padding: 24px 20px;
-  border: 1px solid var(--color-neutral-medium);
+  border: 1px solid var(--color-neutral-light);
   border-radius: 4px;
   background: var(--color-bg-light);
 }
@@ -244,10 +299,10 @@
   width: 295px;
   margin: 0;
   color: var(--color-black);
-  font-family: var(--font-mono);
-  font-size: 18px;
+  font-family: var(--font-heading);
+  font-size: 16px;
   font-weight: 400;
-  line-height: 1;
+  line-height: 1.2;
 }
 .causeList {
   display: flex;
@@ -298,8 +353,165 @@
   white-space: nowrap;
 }
 
+/* ---- Full article (Figma 1020:5232), in place of the feed ---- */
+.full {
+  position: absolute;
+  left: 380px;
+  top: 120px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 24px;
+  width: 903px;
+  padding-bottom: 60px;
+}
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 16px 4px 8px;
+  border: 1px solid var(--color-neutral-light);
+  border-radius: 4px;
+  background: var(--color-bg-light);
+  color: var(--color-neutral-black);
+  font-size: 12px;
+  line-height: 1.5;
+  transition: border-color var(--dur-lift) var(--ease-out);
+}
+.back:hover {
+  border-color: var(--color-neutral-medium);
+}
+.fullMain {
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+  width: 100%;
+}
+.fullHead {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.hero {
+  display: block;
+  width: 100%;
+  height: 289px;
+  border: 1px solid var(--color-neutral-light);
+  border-radius: 4px;
+  object-fit: cover;
+}
+.fullTitleBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+.fullTitleRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 72px;
+}
+.fullTitle {
+  width: 743px;
+  margin: 0;
+  color: var(--color-black);
+  font-family: var(--font-heading);
+  font-size: 30px;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.3px;
+}
+.fullTagRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 882px;
+}
+.fullTags {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+.fullTags .partnerTag {
+  min-width: 0;
+}
+.fullBody {
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
+}
+.fullText {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 36px;
+}
+/* Paragraphs in a run have one blank line between them. */
+.paragraphs {
+  display: flex;
+  flex-direction: column;
+  gap: 21px;
+  width: 100%;
+  color: var(--color-black);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.figure {
+  margin: 0;
+}
+.figure img {
+  display: block;
+  border: 1px solid var(--color-neutral-light);
+  border-radius: 4px;
+  object-fit: cover;
+}
+.figure figcaption {
+  padding: 10px;
+  color: var(--color-neutral-medium);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.rule {
+  width: 888.5px;
+  margin: 0;
+  border: 0;
+  border-top: 1px solid var(--color-neutral-light);
+}
+.fullActions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.darkButton,
+.lightButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 8px 24px 8px 16px;
+  border: 1px solid var(--color-neutral-black);
+  font-size: 14px;
+  line-height: 1.5;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: opacity 160ms var(--ease-out);
+}
+.darkButton {
+  background: var(--color-neutral-black);
+  color: var(--color-bg-light);
+}
+.lightButton {
+  background: var(--color-bg-light);
+  color: var(--color-neutral-black);
+}
+.darkButton:hover,
+.lightButton:hover {
+  opacity: 0.85;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .topic {
+  .topic,
+  .article,
+  .back {
     transition: none;
   }
 }

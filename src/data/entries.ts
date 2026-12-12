@@ -25,14 +25,6 @@ export interface MemoryEntry {
   photoCrop?: Pick<CSSProperties, 'width' | 'height' | 'left' | 'top'>;
 }
 
-export interface ColorSwatch {
-  color: string;
-  /** Diameter and top-left in px inside the 390×206 colour area. */
-  size: number;
-  left: number;
-  top: number;
-}
-
 export interface ReflectionEntry {
   id: string;
   prompt: string;
@@ -40,7 +32,6 @@ export interface ReflectionEntry {
   time: string;
   /** Written reflection, e.g. on conservation in your yard or area. */
   body?: string;
-  colors: ColorSwatch[];
 }
 
 export const MEMORIES: MemoryEntry[] = [
@@ -69,22 +60,13 @@ export const REFLECTIONS: ReflectionEntry[] = [
     prompt: 'What new colors did you see today in your garden?',
     date: '2/15/2026',
     time: '10:30 AM EST',
-    colors: [
-      { color: '#F6AC00', size: 45, left: 94, top: 101 },
-      { color: '#309763', size: 45, left: 178, top: 16 },
-      { color: '#4CB351', size: 92, left: 143, top: 68 },
-      { color: '#74CAFF', size: 31, left: 127, top: 146 },
-      { color: '#D589CE', size: 31, left: 230, top: 70 },
-      { color: '#FBB749', size: 14, left: 216, top: 61 },
-      { color: '#C98466', size: 26, left: 239, top: 105 },
-    ],
+    body: 'Today, I noticed a few new pops of color in my garden! The bright purple of the New England asters stood out, along with some soft yellow blanket flowers and tiny white blossoms near the edges of the garden.',
   },
   {
     id: 'colors-since-last-week',
     prompt: 'What new colors do you see in your garden compared to last week?',
     date: '2/12/2026',
     time: '10:30 AM EST',
-    colors: [],
   },
   ...EXTRA_REFLECTIONS,
 ];

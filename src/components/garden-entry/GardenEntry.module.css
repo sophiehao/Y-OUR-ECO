@@ -86,7 +86,8 @@
   overflow: hidden;
   border: 1px solid var(--color-neutral-light);
   border-radius: 8px;
-  background: linear-gradient(180deg, #efece7 9.135%, rgba(255, 255, 255, 0.2));
+  /* Mostly solid paper, clearing only at the very bottom (Figma Preview 934:30206). */
+  background: linear-gradient(180deg, var(--color-glass) 82.66%, rgba(255, 255, 255, 0.2) 121.26%);
   animation: preview-in var(--dur-lift) var(--ease-out) both;
   animation-delay: 300ms; /* lands as the zoom settles */
 }
@@ -97,6 +98,15 @@
 .preview[data-kind='log'] {
   height: 468px;
   justify-content: space-between;
+  border-color: var(--color-glass);
+  background: linear-gradient(179.12deg, var(--color-glass) 86.355%, rgba(255, 255, 255, 0.2) 131.13%);
+}
+.preview[data-kind='reflection'] {
+  background: linear-gradient(180deg, var(--color-glass) 58.2%, rgba(255, 255, 255, 0.2) 132.64%);
+}
+/* A reflection's written text sits 12px under its prompt. */
+.preview[data-kind='reflection'] .previewHead + .story {
+  margin-top: -4px; /* 16px body gap → 12px */
 }
 .previewBody {
   display: flex;
@@ -179,16 +189,6 @@
 .photoCrop {
   position: absolute;
   max-width: none;
-}
-
-.colors {
-  position: relative;
-  height: 206px;
-  overflow: hidden;
-}
-.swatch {
-  position: absolute;
-  border-radius: 50%;
 }
 
 .viewButton {

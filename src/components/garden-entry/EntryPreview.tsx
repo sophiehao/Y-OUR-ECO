@@ -86,18 +86,6 @@ export const EntryPreview = forwardRef<HTMLElement, EntryPreviewProps>(function 
             <p className={styles.text}>{item.entry.body}</p>
           </div>
         )}
-
-        {item.kind === 'reflection' && item.entry.colors.length > 0 && (
-          <div className={styles.colors} role="img" aria-label="Colours noted in this reflection">
-            {item.entry.colors.map((c, i) => (
-              <span
-                key={i}
-                className={styles.swatch}
-                style={{ left: c.left, top: c.top, width: c.size, height: c.size, background: c.color }}
-              />
-            ))}
-          </div>
-        )}
       </div>
 
       {!gallery && (

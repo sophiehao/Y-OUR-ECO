@@ -13,12 +13,15 @@ import { PLANT_COLORS, type EcosystemConfig, type EcosystemView } from './config
 type Rng = () => number;
 type V3 = THREE.Vector3;
 
-interface Seg { p0: V3; p1: V3; r: number; color: number }
-interface Web { o: V3; ends: V3[]; closed: boolean; skip: number; color: number }
-interface Tip { p: V3; n: V3; color: number }
-interface Part { m: THREE.Matrix4; c: THREE.Color; mat: THREE.Material; reach: number }
+// `plant` is the index of the plant a piece belongs to (its place in `plants`),
+// so the selected plant can glow while the others fade.
+interface Seg { p0: V3; p1: V3; r: number; color: number; plant?: number }
+interface Web { o: V3; ends: V3[]; closed: boolean; skip: number; color: number; plant?: number }
+interface Tip { p: V3; n: V3; color: number; plant?: number; scale?: number }
+interface Part { m: THREE.Matrix4; c: THREE.Color; mat: THREE.Material; reach: number; plant: number }
 type Parts = Map<THREE.BufferGeometry, Part[]>;
 interface Templates {
+  leaves: THREE.BufferGeometry[];
   lobes: THREE.BufferGeometry[];
   caps: THREE.BufferGeometry[];
   cups: THREE.BufferGeometry[];
@@ -73,6 +76,43 @@ interface PlantBounds extends PlantRef {
 
 // Plant parts placed while growing the current plant, so its bounds can be measured.
 let partCollector: { p: V3; r: number }[] | null = null;
+// Index of the plant being grown, stamped on its parts.
+let partPlant = -1;
+
+/**
+ * Shared by every plant material: which plant is selected (uSel), how opaque
+ * the other plants are (uDim), and a switch (uMask) that draws only the
+ * selected plant in plain white, used to make its glow.
+ */
+interface FocusUniforms {
+  uSel: { value: number };
+  uDim: { value: number };
+  uMask: { value: number };
+}
+
+/** Draw everything a plant is made of in the transparent pass, before the web shell. */
+const PLANT_ORDER = -2;
+/** Camera layer holding only the plants, so the selected one can be drawn alone. */
+const PLANT_LAYER = 1;
+
+// GLSL shared by the plant shaders: fade the other plants, or draw the mask.
+const FOCUS_VERT_PARS = 'attribute float aPlant;\nuniform float uSel;\nvarying float vFocus;\n';
+const FOCUS_VERT = 'vFocus = 1.0 - step(0.5, abs(aPlant - uSel));';
+const FOCUS_FRAG_PARS = 'uniform float uDim, uMask;\nvarying float vFocus;\n';
+const FOCUS_FRAG = `
+  if (uMask > 0.5) { if (vFocus < 0.5) discard; gl_FragColor = vec4(1.0, 1.0, 1.0, gl_FragColor.a); }
+  else gl_FragColor.a *= mix(uDim, 1.0, vFocus);`;
+
+/** Teach a built-in material (twigs, webbing) the selected-plant fade and mask. */
+function withFocus<M extends THREE.Material>(mat: M, focus: FocusUniforms): M {
+  mat.transparent = true;
+  mat.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, focus);
+    sh.vertexShader = FOCUS_VERT_PARS + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n' + FOCUS_VERT);
+    sh.fragmentShader = FOCUS_FRAG_PARS + sh.fragmentShader.replace('#include <dithering_fragment>', '#include <dithering_fragment>\n' + FOCUS_FRAG);
+  };
+  return mat;
+}
 
 /* ---------- seeded PRNG ---------- */
 function mulberry32(a: number): Rng {
@@ -201,15 +241,17 @@ function makeGridMat() {
 }
 
 /* ---------- plant materials (flat, unlit, pale rims) ---------- */
-function makePlantMat(rimAmt: number) {
-  return new THREE.ShaderMaterial({
-    side: THREE.DoubleSide, fog: true,
+function makePlantMat(rimAmt: number, focus: FocusUniforms) {
+  const mat = new THREE.ShaderMaterial({
+    side: THREE.DoubleSide, fog: true, transparent: true,
     uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { uRim: { value: new THREE.Color(0xfffcf4) }, uRimAmt: { value: rimAmt } }]),
     vertexShader: `
       attribute float aShade; attribute float aRim;
       varying vec3 vCol; varying float vRim;
+      ${FOCUS_VERT_PARS}
       #include <fog_pars_vertex>
       void main(){
+        ${FOCUS_VERT}
         vec3 c = vec3(1.0);
         #ifdef USE_INSTANCING_COLOR
           c = instanceColor;
@@ -222,13 +264,18 @@ function makePlantMat(rimAmt: number) {
     fragmentShader: `
       uniform vec3 uRim; uniform float uRimAmt;
       varying vec3 vCol; varying float vRim;
+      ${FOCUS_FRAG_PARS}
       #include <fog_pars_fragment>
       void main(){
         gl_FragColor = vec4(mix(vCol, uRim, clamp(vRim*uRimAmt, 0.0, 1.0)), 1.0);
         #include <colorspace_fragment>
         #include <fog_fragment>
+        ${FOCUS_FRAG}
       }`,
   });
+  // Share the focus uniforms (merge above copies, so hand them over by reference).
+  Object.assign(mat.uniforms, focus);
+  return mat;
 }
 
 interface FanOpts {
@@ -282,6 +329,123 @@ function makeCup(depth: number) {
   return g;
 }
 
+/**
+ * A branch-tip head, after sea holly: a knobbly, egg-shaped bud sitting in a
+ * collar of narrow, pointed bracts that splay out and curl. Built upright
+ * (+Y), with its base at the origin; one unit is roughly the old disk radius.
+ * Pale flecks on the bud's knobs and pale bract points use the rim colour.
+ */
+function makeTipHead(r: Rng, headR: number, bractL: number) {
+  const pos: number[] = [], shade: number[] = [], rim: number[] = [], idx: number[] = [];
+  const add = (x: number, y: number, z: number, sh: number, rm: number) => {
+    pos.push(x, y, z); shade.push(sh); rim.push(rm); return pos.length / 3 - 1;
+  };
+
+  // Bud: a lumpy ovoid. The lumps are a smooth function of direction, so the seam closes.
+  const elong = 1.05 + r() * 0.45;
+  const hr = headR * (0.85 + r() * 0.3);
+  const cy = hr * elong * 0.75;
+  const W = 14, H = 10;
+  const f0 = r() * 6.28, f1 = r() * 6.28, f2 = r() * 6.28, freq = 8 + r() * 5;
+  const b0 = pos.length / 3;
+  for (let j = 0; j <= H; j++) {
+    const th = (j / H) * Math.PI;
+    for (let i = 0; i <= W; i++) {
+      const ph = (i / W) * Math.PI * 2;
+      const dx = Math.sin(th) * Math.cos(ph), dy = Math.cos(th), dz = Math.sin(th) * Math.sin(ph);
+      const f = Math.sin(freq * dx + f0) * Math.sin(freq * dy + f1) * Math.sin(freq * dz + f2);
+      const rr = hr * (1 + 0.14 * f);
+      // A touch pointed at the top, like the cone-shaped young heads.
+      const point = 1 + 0.18 * Math.max(0, dy) * Math.max(0, dy);
+      const sh = (0.66 + 0.34 * (dy * 0.5 + 0.5)) * (0.92 + 0.08 * f);
+      add(dx * rr, cy + dy * rr * elong * point, dz * rr, sh, Math.max(0, (f - 0.35) / 0.65) * 0.8);
+    }
+  }
+  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+    const a = b0 + j * (W + 1) + i, b = a + W + 1;
+    idx.push(a, b, a + 1, b, b + 1, a + 1);
+  }
+
+  // Bracts: narrow, pointed, with a raised midrib, splaying out from under the bud.
+  const nb = 6 + Math.floor(r() * 5);
+  const NS = 4;
+  const y0 = cy - hr * elong * 0.45;
+  const az0 = r() * 6.28;
+  for (let k = 0; k < nb; k++) {
+    const az = az0 + (k / nb) * Math.PI * 2 + (r() - 0.5) * 0.5;
+    const ox = Math.cos(az), oz = Math.sin(az), px = -oz, pz = ox;
+    const L = bractL * (0.65 + r() * 0.6);
+    const rise = THREE.MathUtils.degToRad(-12 + r() * 42);
+    const curl = (0.1 + r() * 0.3) * L; // tips droop by this much
+    const w = hr * (0.2 + r() * 0.12);
+    const ring: number[][] = [];
+    for (let s = 0; s <= NS; s++) {
+      const t = s / NS, along = L * t;
+      const d = hr * 0.45 + along * Math.cos(rise);
+      const y = y0 + along * Math.sin(rise) - curl * t * t;
+      const hw = w * Math.pow(1 - t, 0.85);
+      const cx = ox * d, cz = oz * d;
+      const sh = 0.62 + 0.3 * t, rm = Math.max(0, (t - 0.7) / 0.3) * 0.7;
+      ring.push([
+        add(cx + px * hw, y, cz + pz * hw, sh * 0.9, rm),
+        add(cx, y + w * 0.35 * (1 - t), cz, sh * 1.05, rm),
+        add(cx - px * hw, y, cz - pz * hw, sh * 0.9, rm),
+      ]);
+    }
+    for (let s = 0; s < NS; s++) {
+      const [l0, m0, r0] = ring[s], [l1, m1, r1] = ring[s + 1];
+      idx.push(l0, m0, l1, m0, m1, l1, m0, r0, m1, r0, r1, m1);
+    }
+  }
+
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('aShade', new THREE.Float32BufferAttribute(shade, 1));
+  g.setAttribute('aRim', new THREE.Float32BufferAttribute(rim, 1));
+  g.setIndex(idx);
+  return g;
+}
+
+/** A handful of tip-head shapes; each branch tip picks one. */
+function makeTipTemplates(P: Params) {
+  const r = mulberry32(((P.seed >>> 0) ^ 0x7e1a5) >>> 0);
+  const out: THREE.BufferGeometry[] = [];
+  for (let i = 0; i < 6; i++) out.push(makeTipHead(r, 0.5 * P.tipHead, 1.05 * P.tipBract));
+  return out;
+}
+
+/**
+ * A narrow, pointed stem leaf (the little sheathing leaf where an umbellifer
+ * stem forks). Points along +X from its base at the origin, arching up then
+ * drooping, with a raised midrib and pale tip.
+ */
+function makeStemLeaf(r: Rng) {
+  const pos: number[] = [], shade: number[] = [], rim: number[] = [], idx: number[] = [];
+  const NS = 7, w = 0.11 + r() * 0.06, arch = 0.12 + r() * 0.12, droop = 0.1 + r() * 0.2;
+  const ring: number[][] = [];
+  for (let s = 0; s <= NS; s++) {
+    const t = s / NS;
+    const x = t, y = arch * Math.sin(t * Math.PI * 0.8) - droop * t * t;
+    const hw = w * Math.sin(Math.min(1, t * 1.4) * Math.PI * 0.5) * Math.pow(1 - t, 0.7) + 0.015 * (1 - t);
+    const sh = 0.7 + 0.28 * t, rm = Math.max(0, (t - 0.8) / 0.2) * 0.6;
+    const base = pos.length / 3;
+    pos.push(x, y, hw, x, y + w * 0.25 * (1 - t), 0, x, y, -hw);
+    shade.push(sh * 0.9, sh * 1.05, sh * 0.9);
+    rim.push(rm, rm, rm);
+    ring.push([base, base + 1, base + 2]);
+  }
+  for (let s = 0; s < NS; s++) {
+    const [l0, m0, r0] = ring[s], [l1, m1, r1] = ring[s + 1];
+    idx.push(l0, m0, l1, m0, m1, l1, m0, r0, m1, r0, r1, m1);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('aShade', new THREE.Float32BufferAttribute(shade, 1));
+  g.setAttribute('aRim', new THREE.Float32BufferAttribute(rim, 1));
+  g.setIndex(idx);
+  return g;
+}
+
 function makePlantTemplates(P: Params): Templates {
   const r = mulberry32(((P.seed >>> 0) ^ 0x2f6e2b1) >>> 0);
   const ruf = P.ruffle / 100, wave = P.capWave / 100, gil = P.gills / 100;
@@ -299,12 +463,15 @@ function makePlantTemplates(P: Params): Templates {
     centerDark: 0.1, gills: gil, gillCount: 30 + Math.floor(r() * 14), rimW: 0.11,
   }));
   for (let i = 0; i < 3; i++) cups.push(makeCup(0.8 + i * 0.35));
-  return { lobes, caps, cups, all: [...lobes, ...caps, ...cups] };
+  // Own random stream, so adding leaves didn't change the lichen and mushroom shapes.
+  const lr = mulberry32(((P.seed >>> 0) ^ 0x1eaf5) >>> 0);
+  const leaves = [0, 1, 2, 3].map(() => makeStemLeaf(lr));
+  return { leaves, lobes, caps, cups, all: [...leaves, ...lobes, ...caps, ...cups] };
 }
 
 function pushPart(parts: Parts, geo: THREE.BufferGeometry, m: THREE.Matrix4, c: THREE.Color, mat: THREE.Material, reach: number) {
   if (!parts.has(geo)) parts.set(geo, []);
-  parts.get(geo)!.push({ m, c, mat, reach });
+  parts.get(geo)!.push({ m, c, mat, reach, plant: partPlant });
   partCollector?.push({ p: new THREE.Vector3().setFromMatrixPosition(m), r: m.getMaxScaleOnAxis() });
 }
 
@@ -373,12 +540,17 @@ export function createEcosystem(
   let plants: PlantBounds[] = [];
   let disposables: { dispose?: () => void }[] = [];
 
+  const focus: FocusUniforms = { uSel: { value: -1 }, uDim: { value: 1 }, uMask: { value: 0 } };
   const surfaceMat = makeSurfaceMat();
   const gridMat = makeGridMat();
-  const lichenMat = makePlantMat(0.32);
-  const mushMat = makePlantMat(cfg.capRim / 100);
+  const lichenMat = makePlantMat(0.32, focus);
+  const mushMat = makePlantMat(cfg.capRim / 100, focus);
+  const tipMat = makePlantMat(0.55, focus);
+  const leafMat = makePlantMat(0.3, focus);
   const cylGeo = new THREE.CylinderGeometry(1, 1, 1, 6, 1, true);
-  const tipGeo = new THREE.CylinderGeometry(1, 1, 1, 32, 1, false);
+
+  /** Put a plant mesh in the plant draw pass and on the plant layer (for the glow). */
+  const asPlant = <T extends THREE.Object3D>(o: T) => { o.renderOrder = PLANT_ORDER; o.layers.enable(PLANT_LAYER); return o; };
 
   // surface + grid uniforms from the config
   {
@@ -390,6 +562,12 @@ export function createEcosystem(
   }
 
   /* ---------- plants ---------- */
+  /**
+   * Plant sizes vary a lot (sizeVar); stem heights follow them only partly, so
+   * no plant towers over the rest. heightEven 0 = heights follow size fully,
+   * 100 = every stem is the same height (before a little randomness).
+   */
+  const evenHeight = (size: number) => Math.pow(Math.max(size, 0.01), 1 - P.heightEven / 100);
   function growLichen(t: { root: V3; size: number; rng: Rng; R: number; stalkColorIdx: number; parts: Parts; tpl: Templates }) {
     const { rng, R, size, parts, tpl } = t;
     const n = surfN(t.root);
@@ -431,7 +609,10 @@ export function createEcosystem(
     const { rng, R, size, parts, tpl, segs } = t;
     const n = surfN(t.root);
     const base = PALETTE[t.stalkColorIdx].hex;
-    const H = R * P.stalkH * size * (0.7 + rng() * 0.6);
+    const hv = rng();
+    // Caps keep the size they had; only the stalk is evened out (see heightEven).
+    const capH = R * P.stalkH * size * (0.7 + hv * 0.6);
+    const H = R * P.stalkH * P.stalkScale * evenHeight(size) * (0.85 + hv * 0.3);
     const pts = [t.root.clone()];
     const dir = n.clone().addScaledVector(randomPerp(n, rng), 0.12 + rng() * 0.15).normalize();
     const steps = 5;
@@ -453,7 +634,7 @@ export function createEcosystem(
       const h = Math.min(0.99, Math.max(0.08, cl.h + (rng() - 0.5) * 0.22));
       az += 2.39996 + (rng() - 0.5) * 0.8;
       const out = tA.clone().multiplyScalar(Math.cos(az)).addScaledVector(tB, Math.sin(az));
-      const cr = H * (0.1 + rng() * 0.17) * cl.w * P.capSize * (1 - 0.25 * Math.abs(h - cl.h));
+      const cr = capH * (0.1 + rng() * 0.17) * cl.w * P.capSize * (1 - 0.25 * Math.abs(h - cl.h));
       const tilt = THREE.MathUtils.degToRad(-8 + rng() * 30);
       const pos = at(h).addScaledVector(out, Math.max(0.15, P.thick * 0.6));
       const geo = tpl.caps[Math.floor(rng() * tpl.caps.length)];
@@ -464,12 +645,159 @@ export function createEcosystem(
       const h = rng() < 0.5 ? 0.04 + rng() * 0.1 : 0.9 + rng() * 0.1;
       az += 2.4;
       const out = tA.clone().multiplyScalar(Math.cos(az)).addScaledVector(tB, Math.sin(az));
-      const cr = H * (0.03 + rng() * 0.04) * P.capSize;
+      const cr = capH * (0.03 + rng() * 0.04) * P.capSize;
       const pos = at(Math.min(0.99, h)).addScaledVector(out, P.thick * 0.5);
       pushPart(parts, tpl.caps[Math.floor(rng() * tpl.caps.length)], partMatrix(pos, out, n, 0.3, cr, 1), varyColor(base, rng, 0.08), mushMat, pos.length() + cr);
     }
   }
 
+  /* ---------- Logs: umbellifer / sea-holly plants ---------- */
+  interface StemCtx {
+    root: V3; size: number; rng: Rng; R: number; color: number; tipColor: () => number;
+    segs: Seg[]; tips: Tip[]; webs: Web[]; wrng: Rng; webP: number; parts: Parts; tpl: Templates;
+  }
+  interface Stem { pts: V3[]; dirs: V3[]; radii: number[] }
+  const deg = THREE.MathUtils.degToRad;
+
+  /**
+   * A stem that arcs smoothly: it bends a set amount around one axis, wobbles
+   * a little, and is pulled back toward the sky by `upPull` (so side stems
+   * leave at an angle and curve upward). Tapers from r0 to r1.
+   */
+  function growStem(t: StemCtx, start: V3, dir0: V3, len: number, r0: number, r1: number, bend: number, steps: number, upPull: number): Stem {
+    const { rng } = t;
+    const dir = dir0.clone().normalize();
+    const axis = randomPerp(dir, rng);
+    const pts = [start.clone()], dirs = [dir.clone()], radii = [r0];
+    let cur = start.clone();
+    for (let k = 0; k < steps; k++) {
+      const n = surfN(cur);
+      dir.applyAxisAngle(axis, bend / steps + (rng() - 0.5) * deg(P.logWobble) / steps);
+      dir.lerp(n, upPull / steps).normalize();
+      const below = dir.dot(n);
+      if (below < 0.08) dir.addScaledVector(n, 0.08 - below).normalize();
+      const next = cur.clone().addScaledVector(dir, len / steps);
+      const f = (k + 1) / steps, r = r0 + (r1 - r0) * f;
+      t.segs.push({ p0: cur.clone(), p1: next, r: Math.max(0.04, (radii[radii.length - 1] + r) / 2), color: t.color });
+      cur = next;
+      pts.push(cur.clone()); dirs.push(dir.clone()); radii.push(r);
+    }
+    return { pts, dirs, radii };
+  }
+
+  /** Point, direction and thickness a fraction h of the way up a stem. */
+  function stemAt(st: Stem, h: number) {
+    const f = h * (st.pts.length - 1), i = Math.min(st.pts.length - 2, Math.floor(f)), u = f - i;
+    return {
+      p: st.pts[i].clone().lerp(st.pts[i + 1], u),
+      d: st.dirs[i].clone().lerp(st.dirs[i + 1], u).normalize(),
+      r: st.radii[i] + (st.radii[i + 1] - st.radii[i]) * u,
+    };
+  }
+
+  /** A small pointed leaf where a side stem leaves its parent. */
+  function nodeLeaf(t: StemCtx, at: V3, along: V3, away: V3, len: number) {
+    const { rng } = t;
+    const n = along.clone().normalize();
+    const out = away.clone().addScaledVector(n, -away.dot(n)).normalize().applyAxisAngle(n, (rng() - 0.5) * 1.2);
+    const geo = t.tpl.leaves[Math.floor(rng() * t.tpl.leaves.length)];
+    const c = varyColor(t.color, rng, 0.1).lerp(new THREE.Color(0xc9c7c0), (P.twigTint / 100) * 0.5);
+    pushPart(t.parts, geo, partMatrix(at, out, n, deg(25 + rng() * 30), len, 1), c, leafMat, at.length() + len);
+  }
+
+  /**
+   * An umbel: rays fanning up and out from one point into a flat-topped dome,
+   * each ending in a head, or (compound) in a little umbel of its own.
+   */
+  function umbel(t: StemCtx, apex: V3, axis: V3, len: number, compound: boolean, headScale: number) {
+    const { rng } = t;
+    const up = surfN(apex).lerp(axis, 0.45).normalize();
+    const tA = randomPerp(up, rng), tB = up.clone().cross(tA).normalize();
+    const k = Math.max(4, Math.round(P.rays * (0.7 + rng() * 0.6) * (compound ? 1 : 0.8)));
+    const open = deg(P.umbelOpen);
+    const rayR = Math.max(0.04, P.thick * 0.3 * Math.sqrt(t.size));
+    const ends: V3[] = [];
+    const az0 = rng() * Math.PI * 2;
+    for (let i = 0; i < k; i++) {
+      const az = az0 + (i / k) * Math.PI * 2 + (rng() - 0.5) * (Math.PI * 2 / k) * 0.6;
+      const th = open * (0.45 + 0.55 * rng());
+      const side = tA.clone().multiplyScalar(Math.cos(az)).addScaledVector(tB, Math.sin(az));
+      const d = up.clone().multiplyScalar(Math.cos(th)).addScaledVector(side, Math.sin(th));
+      // Outer rays are longer, so the ends sit on a flatter, wider top.
+      const L = len * (0.7 + 0.25 * rng()) * (0.75 + 0.45 * (th / open));
+      const ray = growStem(t, apex, d, L, rayR, rayR * 0.8, -deg(8) * (th / open), 2, 0.25);
+      const end = ray.pts[ray.pts.length - 1], endDir = ray.dirs[ray.dirs.length - 1];
+      ends.push(end.clone());
+      if (compound) {
+        const m = 3 + Math.floor(rng() * 4);
+        const sUp = up.clone().lerp(endDir, 0.4).normalize();
+        const sA = randomPerp(sUp, rng), sB = sUp.clone().cross(sA).normalize();
+        for (let j = 0; j < m; j++) {
+          const a2 = (j / m) * Math.PI * 2 + rng() * 0.8, th2 = deg(15 + rng() * 45);
+          const d2 = sUp.clone().multiplyScalar(Math.cos(th2))
+            .addScaledVector(sA.clone().multiplyScalar(Math.cos(a2)).addScaledVector(sB, Math.sin(a2)), Math.sin(th2));
+          const e2 = end.clone().addScaledVector(d2, len * P.umbellet * (0.7 + rng() * 0.5));
+          t.segs.push({ p0: end.clone(), p1: e2, r: Math.max(0.03, rayR * 0.6), color: t.color });
+          t.tips.push({ p: e2, n: d2.lerp(sUp, 0.5).normalize(), color: t.tipColor(), scale: headScale * 0.6 });
+        }
+      } else {
+        t.tips.push({ p: end.clone(), n: endDir.clone().lerp(up, 0.5).normalize(), color: t.tipColor(), scale: headScale });
+      }
+    }
+    if (t.webP > 0 && t.wrng() < t.webP) {
+      t.webs.push({ o: apex.clone(), ends, closed: t.wrng() < 0.6, skip: t.wrng(), color: t.color });
+    }
+  }
+
+  /**
+   * One Log plant, after Sophie's umbellifer and sea-holly references: a tall,
+   * gently arcing stem crowned by an umbel, with a few side stems that leave at
+   * leafy nodes, curve back up and carry smaller umbels of their own.
+   */
+  function growUmbellifer(t: StemCtx) {
+    const { rng, R, size } = t;
+    const n = surfN(t.root);
+    const H = R * P.logHeight * evenHeight(size) * (0.85 + rng() * 0.3);
+    const r0 = Math.max(0.1, P.thick * 1.2 * Math.sqrt(size));
+    const lean = deg(P.logLean) * rng();
+    const dir0 = n.clone().addScaledVector(randomPerp(n, rng), Math.tan(lean)).normalize();
+    const path = growStem(t, t.root, dir0, H, r0, r0 * 0.55, deg(P.logBend) * (rng() - 0.3), 8, 0.1);
+    const top = path.pts[path.pts.length - 1], topDir = path.dirs[path.dirs.length - 1];
+    const uLen = R * P.umbelSize * Math.sqrt(size);
+    umbel(t, top, topDir, uLen * (0.9 + rng() * 0.3), rng() * 100 < P.compound, 1);
+
+    // Side stems, from low to high; higher ones are shorter.
+    const ns = Math.round(P.sideStems * (0.5 + rng()));
+    const az0 = rng() * Math.PI * 2;
+    for (let s = 0; s < ns; s++) {
+      const h = 0.15 + (0.5 * (s + rng() * 0.8)) / Math.max(1, ns);
+      const at = stemAt(path, h);
+      const sideAz = az0 + s * 2.4 + (rng() - 0.5) * 0.8;
+      const pA = randomPerp(at.d, rng), pB = at.d.clone().cross(pA).normalize();
+      const away = pA.multiplyScalar(Math.cos(sideAz)).addScaledVector(pB, Math.sin(sideAz));
+      const a = deg(P.sideAngle) * (0.7 + rng() * 0.5);
+      const d = at.d.clone().multiplyScalar(Math.cos(a)).addScaledVector(away, Math.sin(a));
+      const len = H * P.sideLength * (0.55 + 0.45 * (1 - h)) * (0.75 + rng() * 0.5);
+      const side = growStem(t, at.p, d, len, at.r * 0.7, at.r * 0.4, -deg(10 + rng() * 25), 6, P.sideRise / 100);
+      if (rng() * 100 < P.nodeLeaves) nodeLeaf(t, at.p, at.d, away, H * 0.16 * (0.7 + rng() * 0.6));
+      const end = side.pts[side.pts.length - 1], endDir = side.dirs[side.dirs.length - 1];
+      umbel(t, end, endDir, uLen * (0.6 + rng() * 0.3), rng() * 100 < P.compound * 0.6, 0.85);
+      // Now and then a side stem forks once more.
+      if (rng() < 0.35) {
+        const at2 = stemAt(side, 0.45 + rng() * 0.25);
+        const away2 = randomPerp(at2.d, rng);
+        const d2 = at2.d.clone().multiplyScalar(Math.cos(a)).addScaledVector(away2, Math.sin(a));
+        const s2 = growStem(t, at2.p, d2, len * 0.5, at2.r * 0.7, at2.r * 0.45, -deg(15), 4, P.sideRise / 100);
+        if (rng() * 100 < P.nodeLeaves) nodeLeaf(t, at2.p, at2.d, away2, H * 0.1);
+        umbel(t, s2.pts[s2.pts.length - 1], s2.dirs[s2.dirs.length - 1], uLen * 0.45, false, 0.7);
+      }
+    }
+  }
+
+  // The prototype's branching plant. It no longer draws anything: it runs on
+  // scratch arrays only so the shared random sequence advances exactly as
+  // before, keeping every other plant's colour and shape (and the seed's match
+  // with the Figma render) unchanged.
   function growTree(t: TreeCtx) {
     const { rng, R, size } = t;
     const curveAmt = THREE.MathUtils.degToRad(P.curve);
@@ -603,11 +931,20 @@ export function createEcosystem(
     for (let i = 0; i < roots.length; i++) {
       const kind = kinds[i], root = roots[i].p, size = roots[i].size;
       const stalkColorIdx = pick();
-      const s0 = segs.length, t0 = tips.length;
+      const s0 = segs.length, t0 = tips.length, w0 = webs.length;
       partCollector = [];
+      partPlant = i;
       if (kind === 0) {
         const webP = wrng() < P.web / 100 ? 0.55 + wrng() * 0.4 : 0;
-        growTree({ root, size: size * P.logSize, rng, P, pick, stalkColorIdx, segs, tips, budget, R, webs, wrng, webP });
+        growTree({ root, size, rng, P, pick, stalkColorIdx, segs: [], tips: [], budget, R, webs: [], wrng, webP: 0 });
+        // The real plant grows from its own random stream (seeded by its place in the garden).
+        const prng = mulberry32(((P.seed >>> 0) ^ Math.imul(i + 1, 0x9e3779b1)) >>> 0);
+        const ppick = weightedPicker(P.weights, prng);
+        growUmbellifer({
+          root, size: size * P.logSize, rng: prng, R, color: PALETTE[stalkColorIdx].hex,
+          tipColor: () => PALETTE[prng() * 100 < P.mix ? ppick() : stalkColorIdx].hex,
+          segs, tips, webs, wrng, webP, parts, tpl,
+        });
       } else if (kind === 1) {
         growLichen({ root, size: size * P.memSize, rng, stalkColorIdx, R, parts, tpl });
       } else {
@@ -621,6 +958,9 @@ export function createEcosystem(
         box.expandByPoint(q.p.clone().addScalar(q.r)).expandByPoint(q.p.clone().addScalar(-q.r));
       }
       partCollector = null;
+      for (let k = s0; k < segs.length; k++) segs[k].plant = i;
+      for (let k = t0; k < tips.length; k++) tips[k].plant = i;
+      for (let k = w0; k < webs.length; k++) webs[k].plant = i;
       const sphere = box.getBoundingSphere(new THREE.Sphere());
       plants.push({
         kind: KIND_NAMES[kind],
@@ -641,8 +981,10 @@ export function createEcosystem(
 
     // branches as instanced cylinders
     if (segs.length) {
-      const mat = new THREE.MeshBasicMaterial();
-      const inst = new THREE.InstancedMesh(cylGeo, mat, segs.length);
+      const mat = withFocus(new THREE.MeshBasicMaterial(), focus);
+      const geo = cylGeo.clone();
+      geo.setAttribute('aPlant', new THREE.InstancedBufferAttribute(Float32Array.from(segs, (g) => g.plant ?? -1), 1));
+      const inst = asPlant(new THREE.InstancedMesh(geo, mat, segs.length));
       const m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), pos = new THREE.Vector3();
       const col = new THREE.Color();
       const grey = new THREE.Color(0xc9c7c0);
@@ -661,28 +1003,30 @@ export function createEcosystem(
       inst.instanceMatrix.needsUpdate = true;
       if (inst.instanceColor) inst.instanceColor.needsUpdate = true;
       group.add(inst);
-      disposables.push(mat, inst);
+      disposables.push(mat, geo, inst);
     }
 
     // Memories + Reflections: instanced plant parts, one mesh per shape template
     for (const [geo, list] of parts) {
-      const inst = new THREE.InstancedMesh(geo, list[0].mat, list.length);
+      geo.setAttribute('aPlant', new THREE.InstancedBufferAttribute(Float32Array.from(list, (q) => q.plant), 1));
+      const inst = asPlant(new THREE.InstancedMesh(geo, list[0].mat, list.length));
       list.forEach((q, i) => { inst.setMatrixAt(i, q.m); inst.setColorAt(i, q.c); });
       inst.instanceMatrix.needsUpdate = true;
       if (inst.instanceColor) inst.instanceColor.needsUpdate = true;
-      inst.renderOrder = 2;
       group.add(inst);
       disposables.push(inst);
     }
 
     // webbing: translucent scalloped membranes between sibling twigs
     if (webs.length && P.webOp > 0) {
-      const pos: number[] = [], col: number[] = [];
+      const pos: number[] = [], col: number[] = [], who: number[] = [];
       const op = P.webOp / 100, sc = P.webCurve / 100;
       const c = new THREE.Color();
-      const push = (v: V3, a: number) => { pos.push(v.x, v.y, v.z); col.push(c.r, c.g, c.b, a); };
+      let plant = -1;
+      const push = (v: V3, a: number) => { pos.push(v.x, v.y, v.z); col.push(c.r, c.g, c.b, a); who.push(plant); };
       for (const w of webs) {
         c.setHex(w.color);
+        plant = w.plant ?? -1;
         const k = w.ends.length;
         const pairs = w.closed ? k : k - 1;
         for (let i = 0; i < pairs; i++) {
@@ -700,34 +1044,43 @@ export function createEcosystem(
       const g = new THREE.BufferGeometry();
       g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
       g.setAttribute('color', new THREE.Float32BufferAttribute(col, 4));
-      const mat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, side: THREE.DoubleSide, depthWrite: false });
+      g.setAttribute('aPlant', new THREE.Float32BufferAttribute(who, 1));
+      const mat = withFocus(new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, side: THREE.DoubleSide, depthWrite: false }), focus);
       const mesh = new THREE.Mesh(g, mat);
       mesh.renderOrder = 1;
+      mesh.layers.enable(PLANT_LAYER);
       group.add(mesh);
       disposables.push(g, mat);
     }
 
-    // tips as flat instanced disks facing out from the surface
+    // tips: sea-holly-like heads, each with its own shape, size, lean and spin
     if (tips.length) {
-      const side = new THREE.MeshBasicMaterial({ color: 0x7a7a7a });
-      const cap = new THREE.MeshBasicMaterial();
-      const inst = new THREE.InstancedMesh(tipGeo, [side, cap, cap], tips.length);
-      const m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3();
-      const col = new THREE.Color();
-      for (let i = 0; i < tips.length; i++) {
-        const t = tips[i];
-        q.setFromUnitVectors(Y, t.n);
-        s.set(P.tip, P.diskH, P.tip);
-        m.compose(t.p, q, s);
-        inst.setMatrixAt(i, m);
-        col.setHex(t.color);
-        inst.setColorAt(i, col);
+      const heads = makeTipTemplates(P);
+      disposables.push(...heads);
+      // Own random stream, so changing the tips never moves the plants.
+      const trng = mulberry32(((P.seed >>> 0) ^ 0x3c1d77) >>> 0);
+      const byHead: { m: THREE.Matrix4; c: THREE.Color; plant: number }[][] = heads.map(() => []);
+      const q = new THREE.Quaternion(), spin = new THREE.Quaternion(), s = new THREE.Vector3();
+      const lean = THREE.MathUtils.degToRad(P.tipLean), sv = P.tipVar / 100;
+      for (const t of tips) {
+        const h = Math.floor(trng() * heads.length);
+        const up = t.n.clone().addScaledVector(randomPerp(t.n, trng), Math.tan(lean * trng())).normalize();
+        q.setFromUnitVectors(Y, up).multiply(spin.setFromAxisAngle(Y, trng() * Math.PI * 2));
+        const k = P.tip * (t.scale ?? 1) * (1 - sv / 2 + sv * trng());
+        s.set(k, k * (0.85 + trng() * 0.3), k);
+        byHead[h].push({ m: new THREE.Matrix4().compose(t.p, q, s), c: new THREE.Color(t.color), plant: t.plant ?? -1 });
       }
-      inst.instanceMatrix.needsUpdate = true;
-      if (inst.instanceColor) inst.instanceColor.needsUpdate = true;
-      inst.renderOrder = 2;
-      group.add(inst);
-      disposables.push(side, cap, inst);
+      heads.forEach((geo, h) => {
+        const list = byHead[h];
+        if (!list.length) return;
+        geo.setAttribute('aPlant', new THREE.InstancedBufferAttribute(Float32Array.from(list, (x) => x.plant), 1));
+        const inst = asPlant(new THREE.InstancedMesh(geo, tipMat, list.length));
+        list.forEach((x, i) => { inst.setMatrixAt(i, x.m); inst.setColorAt(i, x.c); });
+        inst.instanceMatrix.needsUpdate = true;
+        if (inst.instanceColor) inst.instanceColor.needsUpdate = true;
+        group.add(inst);
+        disposables.push(inst);
+      });
     }
 
     // lacy surface shell (shader-driven holes)
@@ -954,6 +1307,8 @@ export function createEcosystem(
   function selectPlant(pl: PlantBounds) {
     if (!homePose) homePose = { pos: camera.position.clone(), target: controls.target.clone(), minDistance: controls.minDistance };
     selected = pl;
+    focus.uSel.value = plants.indexOf(pl);
+    focusTarget = 1;
     controls.autoRotate = false;
     // Keep the current viewing direction on the terrain; face the plant head-on on the sphere.
     const dir = camera.position.clone().sub(controls.target).normalize();
@@ -967,6 +1322,7 @@ export function createEcosystem(
   function clearSelection() {
     if (!selected) return;
     selected = null;
+    focusTarget = 0;
     callbacks.onSelect?.(null);
     const pose = homePose;
     homePose = null;
@@ -1013,6 +1369,96 @@ export function createEcosystem(
   renderer.domElement.addEventListener('pointerup', onPickUp);
   renderer.domElement.addEventListener('pointerleave', onPickLeave);
 
+  /* ---------- focus: glow around the selected plant, others fade ---------- */
+  // The selected plant is drawn alone in white into a small offscreen image,
+  // which is blurred and laid over the garden in soft yellow, minus the plant
+  // itself, so the glow rings the plant without tinting it.
+  let focusLevel = 0, focusTarget = 0; // 0 = nothing selected, 1 = fully focused
+  const glowRT = [0, 1, 2].map(() => new THREE.WebGLRenderTarget(1, 1)); // mask, blur, blur
+  const fsCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  const fsGeo = new THREE.PlaneGeometry(2, 2);
+  const fsVert = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
+  const blurMat = new THREE.ShaderMaterial({
+    depthTest: false, depthWrite: false, blending: THREE.NoBlending,
+    uniforms: { tMap: { value: null as THREE.Texture | null }, uStep: { value: new THREE.Vector2() } },
+    vertexShader: fsVert,
+    fragmentShader: `varying vec2 vUv; uniform sampler2D tMap; uniform vec2 uStep;
+      void main(){
+        float w[5]; w[0]=0.227; w[1]=0.195; w[2]=0.122; w[3]=0.054; w[4]=0.016;
+        float a = texture2D(tMap, vUv).a * w[0];
+        for (int i = 1; i < 5; i++) {
+          a += texture2D(tMap, vUv + uStep * float(i)).a * w[i];
+          a += texture2D(tMap, vUv - uStep * float(i)).a * w[i];
+        }
+        gl_FragColor = vec4(1.0, 1.0, 1.0, a);
+      }`,
+  });
+  const glowMat = new THREE.ShaderMaterial({
+    transparent: true, depthTest: false, depthWrite: false,
+    uniforms: {
+      tGlow: { value: null as THREE.Texture | null }, tMask: { value: null as THREE.Texture | null },
+      uColor: { value: hexToVec(cfg.glowColor) }, uAmt: { value: 0 },
+    },
+    vertexShader: fsVert,
+    fragmentShader: `varying vec2 vUv; uniform sampler2D tGlow, tMask; uniform vec3 uColor; uniform float uAmt;
+      void main(){
+        float g = clamp(texture2D(tGlow, vUv).a * 1.8, 0.0, 1.0);
+        float inside = texture2D(tMask, vUv).a;
+        float a = g * (1.0 - inside * 0.9) * uAmt;
+        if (a < 0.002) discard;
+        gl_FragColor = vec4(uColor, a);
+      }`,
+  });
+  const fsQuad = new THREE.Mesh<THREE.BufferGeometry, THREE.Material>(fsGeo, blurMat);
+  fsQuad.frustumCulled = false;
+
+  function drawQuad(mat: THREE.Material, target: THREE.WebGLRenderTarget | null) {
+    fsQuad.material = mat;
+    renderer.setRenderTarget(target);
+    renderer.render(fsQuad, fsCam);
+  }
+
+  function render() {
+    const glow = focusLevel * cfg.glowStrength;
+    if (glow < 0.002 || focus.uSel.value < 0) { renderer.render(scene, camera); return; }
+    const [mask, a, b] = glowRT;
+    // 1. The selected plant alone, in white.
+    focus.uMask.value = 1;
+    const layers = camera.layers.mask;
+    camera.layers.set(PLANT_LAYER);
+    renderer.setRenderTarget(mask);
+    renderer.clear();
+    renderer.render(scene, camera);
+    camera.layers.mask = layers;
+    focus.uMask.value = 0;
+    // 2. Blur it: across, down, then a finer pass to smooth.
+    const px = (cfg.glowSize * renderer.getPixelRatio()) / 2 / 4; // mask is half size; 4 taps each side
+    const sx = 1 / mask.width, sy = 1 / mask.height;
+    const u = blurMat.uniforms;
+    u.tMap.value = mask.texture; u.uStep.value.set(px * sx, 0); drawQuad(blurMat, a);
+    u.tMap.value = a.texture; u.uStep.value.set(0, px * sy); drawQuad(blurMat, b);
+    u.tMap.value = b.texture; u.uStep.value.set(px * sx * 0.5, 0); drawQuad(blurMat, a);
+    u.tMap.value = a.texture; u.uStep.value.set(0, px * sy * 0.5); drawQuad(blurMat, b);
+    // 3. The garden, then the glow over it.
+    renderer.setRenderTarget(null);
+    renderer.render(scene, camera);
+    glowMat.uniforms.tGlow.value = b.texture;
+    glowMat.uniforms.tMask.value = mask.texture;
+    glowMat.uniforms.uAmt.value = glow;
+    const auto = renderer.autoClear;
+    renderer.autoClear = false;
+    drawQuad(glowMat, null);
+    renderer.autoClear = auto;
+  }
+
+  function stepFocus(dt: number) {
+    const rate = reduceMotion || cfg.focusFade <= 0 ? Infinity : (dt * 1000) / cfg.focusFade;
+    if (focusLevel < focusTarget) focusLevel = Math.min(focusTarget, focusLevel + rate);
+    else if (focusLevel > focusTarget) focusLevel = Math.max(focusTarget, focusLevel - rate);
+    if (focusLevel === 0 && focusTarget === 0) focus.uSel.value = -1;
+    focus.uDim.value = 1 - (1 - cfg.dimOthers) * focusLevel;
+  }
+
   /* ---------- size: match the container, sharp at the stage's scale ---------- */
   function resize() {
     const w = container.clientWidth, h = container.clientHeight;
@@ -1030,6 +1476,8 @@ export function createEcosystem(
     renderer.setPixelRatio(Math.max(ratio, 0.5));
     renderer.setSize(w, h, false);
     camera.aspect = w / h; camera.updateProjectionMatrix();
+    const db = renderer.getDrawingBufferSize(new THREE.Vector2());
+    for (const rt of glowRT) rt.setSize(Math.max(1, Math.floor(db.x / 2)), Math.max(1, Math.floor(db.y / 2)));
   }
   const ro = new ResizeObserver(resize);
   ro.observe(container);
@@ -1044,7 +1492,8 @@ export function createEcosystem(
     stepTween();
     controls.update();
     stepParticles(dt, clock.elapsedTime);
-    renderer.render(scene, camera);
+    stepFocus(dt);
+    render();
   }
 
   resize();
@@ -1056,6 +1505,7 @@ export function createEcosystem(
       if (view === VIEW) return;
       // Switching layout drops any selection without animating back.
       if (selected) { selected = null; callbacks.onSelect?.(null); }
+      focusLevel = focusTarget = 0; focus.uSel.value = -1;
       if (homePose) { controls.minDistance = homePose.minDistance; homePose = null; }
       tween = null; controls.enabled = true; controls.autoRotate = !reduceMotion;
       setHovered(null);
@@ -1082,7 +1532,8 @@ export function createEcosystem(
       controls.dispose();
       if (particles) particles.geometry.dispose();
       disposables.forEach((d) => d.dispose && d.dispose());
-      [surfaceMat, gridMat, lichenMat, mushMat, partMat, cylGeo, tipGeo, dotTex].forEach((d) => d.dispose());
+      const owned: { dispose(): void }[] = [surfaceMat, gridMat, lichenMat, mushMat, tipMat, leafMat, partMat, cylGeo, dotTex, blurMat, glowMat, fsGeo, ...glowRT];
+      owned.forEach((d) => d.dispose());
       renderer.dispose();
       renderer.domElement.remove();
     },

@@ -1,7 +1,8 @@
 import { useEffect, useId, useRef, useState, type ChangeEvent } from 'react';
 import styles from './Nudges.module.css';
-import xIcon from '../../assets/icons/x-24.svg';
-import caretRight from '../../assets/icons/caret-right-20.svg';
+import x16 from '../../assets/icons/x-16.svg';
+import x20 from '../../assets/icons/x-20.svg';
+import caretRight from '../../assets/icons/caret-right-16.svg';
 import plusSmall from '../../assets/icons/plus-16.svg';
 import plusDark from '../../assets/icons/plus-dark.svg';
 import plusLight from '../../assets/icons/plus-light.svg';
@@ -36,7 +37,7 @@ const CARD_NAMES = ['Memory', 'Reflection', 'News'];
 
 interface NudgesProps {
   onClose: () => void;
-  /** "View reflection": show a reflection plant in the garden. */
+  /** "View reflections": show a reflection plant in the garden. */
   onViewReflection: () => void;
 }
 
@@ -57,9 +58,9 @@ export function Nudges({ onClose, onViewReflection }: NudgesProps) {
 
   const go = (i: number) => setIndex(Math.max(0, Math.min(CARD_COUNT - 1, i)));
 
-  const closeButton = (size: 20 | 24) => (
+  const closeButton = (size: 16 | 20) => (
     <button type="button" className={styles.close} onClick={onClose} aria-label="Close">
-      <img src={xIcon} alt="" width={size} height={size} />
+      <img src={size === 16 ? x16 : x20} alt="" width={size} height={size} />
     </button>
   );
 
@@ -73,7 +74,7 @@ export function Nudges({ onClose, onViewReflection }: NudgesProps) {
           aria-label="Previous card"
           hidden={index === 0}
         >
-          <img className={styles.flip} src={caretRight} alt="" width={20} height={20} />
+          <img className={styles.flip} src={caretRight} alt="" width={16} height={16} />
         </button>
 
         {index === 0 && (
@@ -83,7 +84,7 @@ export function Nudges({ onClose, onViewReflection }: NudgesProps) {
             tabIndex={-1}
             role="dialog"
             aria-labelledby={titleId}
-            className={styles.card}
+            className={`${styles.card} ${styles.memory}`}
           >
             <div className={styles.head}>
               <span className={`${styles.tag} ${styles.tagLarge}`}>Memory</span>
@@ -121,10 +122,12 @@ export function Nudges({ onClose, onViewReflection }: NudgesProps) {
               <div className={styles.reflectionTop}>
                 <div className={styles.head}>
                   <span className={styles.tag}>Reflection</span>
-                  {closeButton(20)}
+                  {closeButton(16)}
                 </div>
                 <h2 id={titleId} className={styles.title}>
-                  Did you notice any new visitors since last week?
+                  Did you notice any new visitors
+                  <br />
+                  since last week?
                 </h2>
               </div>
               <TagList tags={tags} onAdd={(t) => setTags((all) => [...all, t])} />
@@ -135,7 +138,7 @@ export function Nudges({ onClose, onViewReflection }: NudgesProps) {
               />
             </div>
             <button type="button" className={styles.primary} onClick={onViewReflection}>
-              View reflection
+              View reflections
             </button>
           </section>
         )}
@@ -185,7 +188,7 @@ export function Nudges({ onClose, onViewReflection }: NudgesProps) {
           aria-label="Next card"
           hidden={index === CARD_COUNT - 1}
         >
-          <img src={caretRight} alt="" width={20} height={20} />
+          <img src={caretRight} alt="" width={16} height={16} />
         </button>
 
         <div className={styles.dots} role="group" aria-label="Cards">
