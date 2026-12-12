@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { CATEGORIES } from '../data/categories';
-import type { LogEntry } from '../data/logs';
+import { LOGS, type LogEntry } from '../data/logs';
 import { Binder } from '../components/binder/Binder';
 import { PageModal } from '../components/page-modal/PageModal';
 import { LogGrid } from '../components/log-grid/LogGrid';
 import { LogToolbar, type LogView } from '../components/toolbar/LogToolbar';
 import { NewLogForm } from '../components/new-log/NewLogForm';
+import { takeEntryTarget } from '../components/navigation/openOnArrival';
 import styles from './LoggingPage.module.css';
 
 /** Remembers Default vs Grid for the tab's session, e.g. across nav switches. */
@@ -76,6 +77,12 @@ export function LoggingPage() {
   const closeNewLog = useCallback(() => {
     setCreating(false);
     newLogTrigger.current?.focus({ preventScroll: true });
+  }, []);
+  // "View log" on Home: open that log's page.
+  useEffect(() => {
+    const target = takeEntryTarget(['log']);
+    const log = target && LOGS.find((l) => l.id === target.id);
+    if (log) setOpenLog(log);
   }, []);
   useEffect(() => {
     if (!pendingNewLog) return;

@@ -3,10 +3,10 @@ import type { FormEvent, ReactNode, Ref } from 'react';
 import { CATEGORIES, type IconSpec } from '../../data/categories';
 import type { CategoryId } from '../../data/logs';
 import { Icon } from '../Icon';
+import { MenuSelect, type MenuOption } from './MenuSelect';
 import styles from './NewLogForm.module.css';
 
 import closeIcon from '../../assets/icons/x.svg';
-import caretDown from '../../assets/icons/caret-down.svg';
 import magnifyingGlass from '../../assets/icons/magnifying-glass.svg';
 import cameraIcon from '../../assets/icons/camera.svg';
 import plusDark from '../../assets/icons/plus-dark.svg';
@@ -15,6 +15,15 @@ import thermometerIcon from '../../assets/icons/thermometer.svg';
 import plantIcon from '../../assets/icons/plant.svg';
 import cloudIcon from '../../assets/icons/cloud.svg';
 import formFireflies from '../../assets/icons/form-fireflies.svg';
+import menuFireflies from '../../assets/icons/menu-fireflies.svg';
+import menuBees from '../../assets/icons/menu-bees.svg';
+import menuButterflies from '../../assets/icons/menu-butterflies.svg';
+import menuMoths from '../../assets/icons/menu-moths.svg';
+import menuCrickets from '../../assets/icons/menu-crickets.svg';
+import menuBirds from '../../assets/icons/menu-birds.svg';
+import menuFrogs from '../../assets/icons/menu-frogs.svg';
+import menuFlowers from '../../assets/icons/menu-flowers.svg';
+import menuMoss from '../../assets/icons/menu-moss.svg';
 import mapImage from '../../assets/ui/map.png';
 import lineLeft from '../../assets/ui/new-log-line-left.svg';
 import lineTitle from '../../assets/ui/new-log-line-title.svg';
@@ -24,11 +33,34 @@ const BADGE_ICONS: Partial<Record<CategoryId, IconSpec>> = {
   fireflies: { src: formFireflies, width: 14, height: 36 },
 };
 
+/** The folder menu, in the Figma menu's order, with its small grey icons. */
+const FOLDER_ICONS: [CategoryId, string, number, number][] = [
+  ['fireflies', menuFireflies, 10, 25],
+  ['bees', menuBees, 17, 24],
+  ['butterflies', menuButterflies, 20, 15],
+  ['moths', menuMoths, 20, 14],
+  ['crickets', menuCrickets, 14, 20],
+  ['birds', menuBirds, 20, 15],
+  ['frogs', menuFrogs, 20, 16],
+  ['flowers', menuFlowers, 20, 19],
+  ['moss', menuMoss, 14, 19],
+];
+const FOLDER_OPTIONS: MenuOption[] = [
+  ...FOLDER_ICONS.map(([cid, src, width, height]) => ({
+    value: cid,
+    label: CATEGORIES.find((c) => c.id === cid)?.label ?? cid,
+    icon: { src, width, height },
+  })),
+  { value: 'custom', label: 'Custom (other)', swatch: true },
+];
+/** "Custom (other)": a sighting that fits none of the nine folders. */
+export type FolderChoice = CategoryId | 'custom';
+
 const HABITATS = ['Grassland', 'Forest', 'Wetland', 'Shoreline', 'Desert', 'Mountain', 'Urban', 'Garden'];
 const WEATHER = ['Sunny', 'Partly cloudy', 'Cloudy', 'Rainy', 'Foggy', 'Windy', 'Snowy'];
 
 export interface NewLogDraft {
-  category: CategoryId;
+  category: FolderChoice;
   commonName: string;
   scientificName: string;
   date: string;
@@ -57,7 +89,7 @@ export function NewLogForm({ initialCategory = 'fireflies', onSubmit, onClose }:
   const dialogRef = useRef<HTMLDivElement>(null);
   const firstFieldRef = useRef<HTMLInputElement>(null);
 
-  const [category, setCategory] = useState<CategoryId>(initialCategory);
+  const [category, setCategory] = useState<FolderChoice>(initialCategory);
   const [habitat, setHabitat] = useState('');
   const [weather, setWeather] = useState('');
   const [photo, setPhoto] = useState<File | null>(null);
@@ -65,8 +97,8 @@ export function NewLogForm({ initialCategory = 'fireflies', onSubmit, onClose }:
   const [addingLocation, setAddingLocation] = useState(false);
   const locationRef = useRef<HTMLInputElement>(null);
 
-  const current = CATEGORIES.find((c) => c.id === category)!;
-  const badgeIcon = BADGE_ICONS[category] ?? current.tabIcon;
+  const current = CATEGORIES.find((c) => c.id === category);
+  const badgeIcon = category === 'custom' ? null : (BADGE_ICONS[category] ?? current?.tabIcon ?? null);
 
   useEffect(() => {
     firstFieldRef.current?.focus({ preventScroll: true });
@@ -125,26 +157,20 @@ export function NewLogForm({ initialCategory = 'fireflies', onSubmit, onClose }:
           </span>
 
           <div className={styles.badge} aria-hidden="true">
-            <Icon spec={badgeIcon} />
+            {badgeIcon ? <Icon spec={badgeIcon} /> : <span className={styles.badgeSwatch} />}
           </div>
 
           <div className={styles.folder}>
             <label className={styles.srOnly} htmlFor={`${id}-category`}>
               Folder
             </label>
-            <select
+            <MenuSelect
               id={`${id}-category`}
-              className={styles.folderSelect}
+              variant="folder"
+              options={FOLDER_OPTIONS}
               value={category}
-              onChange={(e) => setCategory(e.target.value as CategoryId)}
-            >
-              {CATEGORIES.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.label}
-                </option>
-              ))}
-            </select>
-            <img className={styles.caret} src={caretDown} alt="" width={16} height={16} />
+              onChange={(v) => setCategory(v as FolderChoice)}
+            />
           </div>
 
           <div className={styles.titleBox}>
@@ -245,7 +271,6 @@ export function NewLogForm({ initialCategory = 'fireflies', onSubmit, onClose }:
                 </div>
               </div>
 
-              <TextArea id={`${id}-observations`} name="observations" label="Observations  (optional)" />
             </div>
 
             <div className={styles.right}>
@@ -307,8 +332,15 @@ export function NewLogForm({ initialCategory = 'fireflies', onSubmit, onClose }:
                   </div>
                 </div>
 
-                <TextArea id={`${id}-behavior`} name="behavior" label="Behavior (optional)" />
               </div>
+            </div>
+
+            {/* The two notes boxes share a row, so their tops line up. */}
+            <div className={styles.notesLeft}>
+              <TextArea id={`${id}-observations`} name="observations" label="Observations  (optional)" />
+            </div>
+            <div className={styles.notesRight}>
+              <TextArea id={`${id}-behavior`} name="behavior" label="Behavior (optional)" />
             </div>
           </form>
         </div>
@@ -379,23 +411,14 @@ function Dropdown({ id, label, icon, placeholder, options, value, onChange }: Dr
       <FieldLabel htmlFor={id} icon={icon}>
         {label}
       </FieldLabel>
-      <div className={styles.selectWrap}>
-        <select
-          id={id}
-          className={`${styles.input} ${styles.select}`}
-          value={value}
-          data-empty={value === '' || undefined}
-          onChange={(e) => onChange(e.target.value)}
-        >
-          <option value="" disabled>
-            {placeholder}
-          </option>
-          {options.map((o) => (
-            <option key={o}>{o}</option>
-          ))}
-        </select>
-        <img className={styles.selectCaret} src={caretDown} alt="" width={16} height={16} />
-      </div>
+      <MenuSelect
+        id={id}
+        variant="field"
+        options={options.map((o) => ({ value: o, label: o }))}
+        value={value}
+        placeholder={placeholder}
+        onChange={onChange}
+      />
     </div>
   );
 }

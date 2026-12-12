@@ -57,6 +57,13 @@
   background: var(--color-neutral-black);
 }
 
+/* "Custom (other)" has no species icon: a plain square, as in the menu. */
+.badgeSwatch {
+  width: 16px;
+  height: 16px;
+  background: var(--color-neutral-light);
+}
+
 .folder {
   position: absolute;
   left: 86px;
@@ -144,7 +151,18 @@
   display: grid;
   grid-template-columns: 504px 500px;
   column-gap: 64px;
+  row-gap: 52px; /* map to Behavior in the design */
   align-items: start;
+}
+.notesLeft,
+.notesRight {
+  grid-row: 2;
+}
+.notesLeft {
+  grid-column: 1;
+}
+.notesRight {
+  grid-column: 2;
 }
 
 .left {

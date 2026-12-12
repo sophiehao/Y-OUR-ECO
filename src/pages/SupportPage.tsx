@@ -1,4 +1,4 @@
-import { useCallback, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import backgroundImage from '../assets/ui/support-background.png';
 import paperclip from '../assets/ui/paperclip-tall.svg';
 import penLight from '../assets/icons/pen-light-20.svg';
@@ -11,6 +11,7 @@ import caretDownThin from '../assets/icons/caret-down-thin-16.svg';
 import mapPin from '../assets/icons/map-pin.svg';
 import warning from '../assets/icons/warning-16.svg';
 import { EntryGallery, type GalleryKind } from '../components/entry-gallery/EntryGallery';
+import { takeEntryTarget } from '../components/navigation/openOnArrival';
 import { HABITAT_AVOID, HABITAT_PROFILE, HABITAT_TIPS, PLANT_RECOMMENDATIONS } from '../data/support';
 import { NewsView } from '../components/news/NewsView';
 import styles from './SupportPage.module.css';
@@ -37,7 +38,18 @@ export function SupportPage() {
   const [tab, setTab] = useState<Tab>('support');
   const [gallery, setGallery] = useState<GalleryKind | null>(null);
   const [avoidOpen, setAvoidOpen] = useState(true);
-  const closeGallery = useCallback(() => setGallery(null), []);
+  const closeGallery = useCallback(() => {
+    setGallery(null);
+    setFocusId(undefined);
+  }, []);
+  // "View memory / reflection" on Home: open the gallery at that entry.
+  const [focusId, setFocusId] = useState<string>();
+  useEffect(() => {
+    const target = takeEntryTarget(['memory', 'reflection']);
+    if (!target || target.kind === 'log') return;
+    setFocusId(target.id);
+    setGallery(target.kind);
+  }, []);
   const p = HABITAT_PROFILE;
 
   // Slide the toggle's pill under the chosen option.
@@ -249,7 +261,7 @@ export function SupportPage() {
         )}
       </div>
 
-      {gallery && <EntryGallery kind={gallery} onClose={closeGallery} />}
+      {gallery && <EntryGallery kind={gallery} focusId={focusId} onClose={closeGallery} />}
     </main>
   );
 }

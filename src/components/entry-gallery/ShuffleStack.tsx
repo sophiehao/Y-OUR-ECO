@@ -17,8 +17,17 @@ const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)'
  * a small stack. Clicking the stack (or Enter / Space) flicks the top card out
  * to the side and tucks it in at the back, and the next card comes forward.
  */
-export function ShuffleStack({ cards, emptyText }: { cards: ShuffleCard[]; emptyText: string }) {
-  const [index, setIndex] = useState(0);
+export function ShuffleStack({
+  cards,
+  emptyText,
+  startId,
+}: {
+  cards: ShuffleCard[];
+  emptyText: string;
+  /** The card to put on top first. */
+  startId?: string;
+}) {
+  const [index, setIndex] = useState(() => Math.max(0, cards.findIndex((c) => c.item.entry.id === startId)));
   const [flying, setFlying] = useState<string | null>(null);
   const n = cards.length;
 

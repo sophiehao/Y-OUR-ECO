@@ -74,6 +74,8 @@ function monthsOf(cards: Card[]): string[] {
 
 interface EntryGalleryProps {
   kind: GalleryKind;
+  /** Open at this entry: its month, with it on top of the stack. */
+  focusId?: string;
   onClose: () => void;
 }
 
@@ -84,7 +86,7 @@ interface EntryGalleryProps {
  * then, or "All". They show as a shuffle stack (click to cycle through) or a
  * grid. Closes on ×, Escape or outside click.
  */
-export function EntryGallery({ kind, onClose }: EntryGalleryProps) {
+export function EntryGallery({ kind, focusId, onClose }: EntryGalleryProps) {
   const closeRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   const cards = useMemo(() => cardsFor(kind), [kind]);
@@ -124,7 +126,9 @@ export function EntryGallery({ kind, onClose }: EntryGalleryProps) {
 
   // Pick a month on the timeline to see what you wrote then.
   const months = useMemo(() => monthsOf(cards), [cards]);
-  const [month, setMonth] = useState<string>(() => months[0] ?? 'all');
+  const focusCard = focusId ? cards.find((c) => c.item.entry.id === focusId) : undefined;
+  const focusMonth = focusCard && monthKey(focusCard.item.entry.date);
+  const [month, setMonth] = useState<string>(() => focusMonth ?? months[0] ?? 'all');
   const choices = useMemo(() => ['all', ...months], [months]);
   const shown = month === 'all' ? cards : cards.filter((c) => monthKey(c.item.entry.date) === month);
   const timelineRef = useRef<HTMLDivElement>(null);
@@ -210,7 +214,12 @@ export function EntryGallery({ kind, onClose }: EntryGalleryProps) {
 
               {/* Re-keyed per month and mode so the cards settle in each time. */}
               {mode === 'shuffle' ? (
-                <ShuffleStack key={month} cards={shown} emptyText={`No ${PLURAL[kind]} this month.`} />
+                <ShuffleStack
+                  key={month}
+                  cards={shown}
+                  startId={month === focusMonth ? focusId : undefined}
+                  emptyText={`No ${PLURAL[kind]} this month.`}
+                />
               ) : (
                 <div key={month} className={styles.panelGrid}>
                   {/* Masonry: cards alternate left, right, left… so the reading order stays newest first. */}

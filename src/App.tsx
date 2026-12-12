@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react';
 import { Navigation, type NavSection } from './components/navigation/Navigation';
 import { useNavSection } from './components/navigation/useNavSection';
+import { openEntryOnArrival, type EntryTarget } from './components/navigation/openOnArrival';
 import { Stage } from './components/stage/Stage';
 import { HomePage } from './pages/HomePage';
 import { LoggingPage, openNewLogOnArrival } from './pages/LoggingPage';
@@ -31,6 +32,12 @@ export function App() {
     openNewLogOnArrival();
     selectSection('logging');
   };
+  // "View log / memory / reflection": open that entry where it lives. Logs open on the
+  // Logging page; memories and reflections in Support's past memories / reflections.
+  const viewEntry = (target: EntryTarget) => {
+    openEntryOnArrival(target);
+    selectSection(target.kind === 'log' ? 'logging' : 'community');
+  };
 
   return (
     <Stage>
@@ -41,7 +48,7 @@ export function App() {
       <Navigation current={section} onSelect={selectSection} onCheckIn={openNudges} />
 
       {section === 'home' ? (
-        <HomePage nudgesOpen={nudgesOpen} onCloseNudges={closeNudges} onLogNewSighting={logNewSighting} />
+        <HomePage nudgesOpen={nudgesOpen} onCloseNudges={closeNudges} onLogNewSighting={logNewSighting} onViewEntry={viewEntry} />
       ) : section === 'logging' ? (
         <LoggingPage />
       ) : section === 'community' ? (

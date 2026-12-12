@@ -8,6 +8,7 @@ import { GardenSidebar } from '../components/garden-entry/GardenSidebar';
 import { GardenLegend } from '../components/garden-entry/GardenLegend';
 import { Nudges } from '../components/nudges/Nudges';
 import { REFLECTIONS, entryForPlant } from '../data/entries';
+import type { EntryTarget } from '../components/navigation/openOnArrival';
 import plusIcon from '../assets/icons/plus-lightest-20.svg';
 import styles from './HomePage.module.css';
 
@@ -22,11 +23,6 @@ const PLANT_COUNTS = {
   log: ECOSYSTEM_CONFIG.nLogs,
   memory: ECOSYSTEM_CONFIG.nMems,
   reflection: ECOSYSTEM_CONFIG.nRefs,
-};
-
-/** "View log" opens the Logging page; memories and reflections have no page yet. */
-const viewEntry = (kind: PlantRef['kind']) => {
-  if (kind === 'log') window.location.hash = 'logging';
 };
 
 /** The reflection that answers the greeting card's "new visitors" question. */
@@ -46,9 +42,12 @@ interface HomePageProps {
   onCloseNudges: () => void;
   /** Opens the Logging page's new-sighting form. */
   onLogNewSighting: () => void;
+  /** "View log / memory / reflection": open that entry on its own page. */
+  onViewEntry: (target: EntryTarget) => void;
 }
 
-export function HomePage({ nudgesOpen, onCloseNudges, onLogNewSighting }: HomePageProps) {
+export function HomePage({ nudgesOpen, onCloseNudges, onLogNewSighting, onViewEntry }: HomePageProps) {
+  const viewPlant = (p: PlantRef) => onViewEntry({ kind: p.kind, id: entryForPlant(p.kind, p.ordinal).entry.id });
   const [view, setView] = useState<EcosystemView>('terrain');
   const [hover, setHover] = useState<(PlantRef & { x: number; y: number }) | null>(null);
   const [selected, setSelected] = useState<PlantRef | null>(null);
@@ -144,13 +143,13 @@ export function HomePage({ nudgesOpen, onCloseNudges, onLogNewSighting }: HomePa
         onClose={closeSidebar}
         selected={selected}
         onFind={(p) => gardenRef.current?.selectPlant(p)}
-        onView={(p) => viewEntry(p.kind)}
+        onView={viewPlant}
       />
 
       {nudgesOpen && (
         <Nudges
           onClose={onCloseNudges}
-          onViewReflection={() => gardenRef.current?.selectPlant({ kind: 'reflection', ordinal: VISITORS_REFLECTION })}
+          onViewReflection={() => viewPlant({ kind: 'reflection', ordinal: VISITORS_REFLECTION })}
         />
       )}
 
@@ -164,7 +163,7 @@ export function HomePage({ nudgesOpen, onCloseNudges, onLogNewSighting }: HomePa
             key={`${selected.kind}-${selected.ordinal}`}
             ref={previewRef}
             item={selectedItem}
-            onView={() => viewEntry(selectedItem.kind)}
+            onView={() => viewPlant(selected)}
           />
         </div>
       )}
