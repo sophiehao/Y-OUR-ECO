@@ -84,6 +84,12 @@
 }
 
 /* ---- card shell ---- */
+/* Solid paper for the Memory and Reflection cards, as in their frames: the
+   glass gradient sits on the light background there, so the garden doesn't
+   show through. */
+.slot {
+  --paper-card: linear-gradient(180deg, var(--color-glass) 15.865%, #eeebe8);
+}
 .card {
   position: relative;
   display: flex;
@@ -218,10 +224,12 @@
   object-fit: cover;
 }
 
-/* ---- Memory (Nudge 4): 539 × 593 ---- */
+/* ---- Memory (Nudge 4): 539 × 451, 471px content, 33px in ---- */
 .memory {
+  align-items: flex-start;
   width: 539px;
-  padding: 34px 33px 70px;
+  padding: 40px 33px 42px;
+  background: var(--paper-card);
 }
 /* The close button sits in the corner, 24px down and 25px in. */
 .memory .close {
@@ -230,14 +238,15 @@
   right: 25px;
 }
 .titleMemory {
+  width: 100%;
   margin-top: 14px;
   color: var(--color-neutral-black);
 }
 .answer {
   width: 100%;
   height: 149px;
-  margin-top: 46px;
-  padding: 20px;
+  margin-top: 36px;
+  padding: 11px 69px 11px 15px; /* 12 / 70 / 16 less the 1px border */
   border: 1px solid var(--color-field-border);
   border-radius: 4px;
   background: var(--color-field);
@@ -245,14 +254,21 @@
   font: inherit;
   font-size: 14px;
   line-height: 1.5;
+  letter-spacing: -0.154px;
   resize: none;
 }
 .answer::placeholder {
   color: var(--color-placeholder);
 }
-.uploadMemory {
-  margin-top: 23px;
-  padding: 60px 120px;
+/* "Upload photo" sits centred under the answer box, 36px below it. */
+.uploadButton {
+  align-self: center;
+  margin-top: 36px;
+  color: var(--color-bg-light);
+}
+.thumb {
+  border-radius: 2px;
+  object-fit: cover;
 }
 
 /* ---- Reflection (Nudge 5): 471px content, 30px in ---- */
@@ -260,6 +276,14 @@
   gap: 32px;
   width: 533px;
   padding: 30px 30px 35px; /* the frame is 547px tall, which leaves 35px under the button */
+  background: var(--paper-card);
+}
+/* Visitor chips: filled, with a light border and body-size type. */
+.tags > .chip {
+  padding: 7px 15px; /* 8px / 16px less the 1px border */
+  border: 1px solid var(--color-neutral-light);
+  font-size: 14px;
+  letter-spacing: -0.154px;
 }
 .reflectionMain {
   display: flex;
@@ -287,7 +311,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 7px 16px 7px 12px; /* 8px less the 1px border */
+  padding: 8px 16px 8px 12px;
   border: 1px solid var(--color-neutral-medium);
   border-radius: 2px;
   background: transparent;

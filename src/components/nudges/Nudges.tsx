@@ -120,12 +120,7 @@ export function Nudges({ onClose, onViewReflection }: NudgesProps) {
                 value={memoryText}
                 onChange={(e) => setMemoryText(e.target.value)}
               />
-              <PhotoBox
-                className={styles.uploadMemory}
-                photo={memoryPhoto}
-                onPhoto={setMemoryPhoto}
-                dark
-              />
+              <PhotoButton photo={memoryPhoto} onPhoto={setMemoryPhoto} />
             </section>
           )}
 
@@ -226,6 +221,40 @@ export function Nudges({ onClose, onViewReflection }: NudgesProps) {
         </button>
       </div>
     </div>
+  );
+}
+
+/** A dark "Upload photo" button on its own; once a photo is picked, a
+ *  small thumbnail takes the plus icon's place. */
+function PhotoButton({
+  photo,
+  onPhoto,
+}: {
+  photo: string | null;
+  onPhoto: (url: string | null) => void;
+}) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const pick = (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) onPhoto(URL.createObjectURL(file));
+  };
+
+  return (
+    <>
+      <button
+        type="button"
+        className={`${styles.primary} ${styles.uploadButton}`}
+        onClick={() => inputRef.current?.click()}
+      >
+        {photo ? (
+          <img className={styles.thumb} src={photo} alt="Your uploaded photo" width={20} height={20} />
+        ) : (
+          <img src={plusLight} alt="" width={20} height={20} />
+        )}
+        {photo ? 'Change photo' : 'Upload photo'}
+      </button>
+      <input ref={inputRef} type="file" accept="image/*" hidden onChange={pick} />
+    </>
   );
 }
 
