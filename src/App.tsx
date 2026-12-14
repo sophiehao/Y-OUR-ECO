@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Navigation } from './components/navigation/Navigation';
 import { useNavSection } from './components/navigation/useNavSection';
 import { openEntryOnArrival, type EntryTarget } from './components/navigation/openOnArrival';
@@ -8,19 +8,32 @@ import { LoggingPage, openNewLogOnArrival } from './pages/LoggingPage';
 import { SupportPage } from './pages/SupportPage';
 import { DataPage } from './pages/DataPage';
 import { ProfilePage } from './pages/ProfilePage';
+import { Nudges } from './components/nudges/Nudges';
+import { REFLECTIONS } from './data/entries';
 import styles from './App.module.css';
 import backgroundImage from './assets/ui/background.png';
+
+/** The reflection that answers the greeting card's "new visitors" question. */
+const VISITORS_REFLECTION_ID =
+  REFLECTIONS.find((r) => r.prompt.startsWith('Did you notice any new visitors'))?.id ?? REFLECTIONS[0].id;
 
 /** Shared shell: background and navigation, plus the selected section's page. */
 export function App() {
   const [section, selectSection] = useNavSection();
-  // Home's greeting cards: shown when the app loads, and again from the cards button.
-  const [nudgesOpen, setNudgesOpen] = useState(true);
-  const openNudges = () => {
-    selectSection('home');
-    setNudgesOpen(true);
-  };
+  // Greeting cards: shown when the app opens on Home, and from the cards button on any page.
+  const [nudgesOpen, setNudgesOpen] = useState(() => section === 'home');
+  // The cards button opens them over whichever page you're on.
+  const openNudges = () => setNudgesOpen(true);
   const closeNudges = useCallback(() => setNudgesOpen(false), []);
+  // Escape closes them on any page (Home also handles it, in its own order).
+  useEffect(() => {
+    if (!nudgesOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setNudgesOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [nudgesOpen]);
   // Home's "Log new sighting" button: go to Logging with the new-log form open.
   const logNewSighting = () => {
     openNewLogOnArrival();
@@ -51,6 +64,16 @@ export function App() {
         <DataPage />
       ) : (
         <ProfilePage />
+      )}
+
+      {nudgesOpen && (
+        <Nudges
+          onClose={closeNudges}
+          onViewReflection={(id) => {
+            closeNudges();
+            viewEntry({ kind: 'reflection', id: id ?? VISITORS_REFLECTION_ID });
+          }}
+        />
       )}
     </Stage>
   );

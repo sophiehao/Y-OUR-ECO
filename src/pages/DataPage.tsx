@@ -2,7 +2,7 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { DateRangeSlider } from '../components/data-map/DateRangeSlider';
 import { SightingsMap, type ShownSpot } from '../components/data-map/SightingsMap';
 import { FOLDER_MENU, type FolderChoice } from '../data/folderMenu';
-import { MAP_SPOTS, countBetween, dateToDay, dayToDate } from '../data/sightings';
+import { mapSpots, countBetween, dateToDay, dayToDate } from '../data/sightings';
 import texture from '../assets/map/map-texture.png';
 import funnelIcon from '../assets/icons/funnel-20.svg';
 import styles from './DataPage.module.css';
@@ -61,13 +61,13 @@ export function DataPage() {
 
   const [from, to] = range;
   const { spots, total, places } = useMemo(() => {
-    const counts = MAP_SPOTS.map((spot) =>
+    const counts = mapSpots().map((spot) =>
       folders.has(spot.category) ? countBetween(scope === 'yours' ? spot.yourDays : spot.days, from, to) : 0,
     );
     // Scale against the busiest circle, but never below 40 sightings, so a short
     // range or "Yours" still shows small circles rather than blowing a few up.
     const max = Math.max(40, ...counts);
-    const shown: ShownSpot[] = MAP_SPOTS.map((spot, i) => ({
+    const shown: ShownSpot[] = mapSpots().map((spot, i) => ({
       spot,
       count: counts[i],
       radius: (MIN_D + (MAX_D - MIN_D) * (counts[i] / max) ** SIZE_POWER) / 2,

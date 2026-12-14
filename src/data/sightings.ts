@@ -8,7 +8,7 @@
  * Positions are design pixels on the US map outline (1343 × 830), placed by
  * fitting real latitude/longitude to the stylised outline.
  */
-import { LOGS } from './logs';
+import { LOGS, SAMPLE_LOG_COUNT } from './logs';
 import type { FolderChoice } from './folderMenu';
 
 /** The slider's span: Jan 1 2023 to Dec 31 2026, counted in days. */
@@ -87,7 +87,8 @@ const ALL_SPECIES = (Object.keys(SPECIES) as FolderChoice[]).flatMap((category) 
 );
 
 /** The design's four dot fills (colour + opacity), as CSS hooks. */
-export type SpotTone = 'lime' | 'sage' | 'sageDeep' | 'moss';
+/** How strong a circle is: 1 faintest to 4 strongest, all in the one map green. */
+export type SpotTone = 'faint' | 'light' | 'medium' | 'strong';
 
 /** One circle on the map: one species seen in one place. */
 export interface MapSpot {
@@ -148,9 +149,11 @@ function buildSpots(): MapSpot[] {
       const days = Array.from({ length: n }, randomDay).sort((a, b) => a - b);
       const r = rand();
       const big = i < 3;
+      // Big circles stay faint so the clusters show through; small ones are stronger,
+      // and overlapping circles build up where sightings are dense.
       const tone: SpotTone = big
-        ? r < 0.6 ? 'lime' : 'sage'
-        : r < 0.45 ? 'sageDeep' : r < 0.75 ? 'moss' : 'lime';
+        ? r < 0.5 ? 'faint' : 'light'
+        : r < 0.3 ? 'light' : r < 0.7 ? 'medium' : 'strong';
       const spot: MapSpot = {
         id: `${place}|${sp.name}`,
         place,
@@ -182,7 +185,7 @@ function buildSpots(): MapSpot[] {
         category,
         x: Math.round(city[1] + Math.cos(angle) * dist),
         y: Math.round(city[2] + Math.sin(angle) * dist),
-        tone: rand() < 0.5 ? 'sageDeep' : 'moss',
+        tone: rand() < 0.5 ? 'medium' : 'strong',
         days: [],
         yourDays: [],
       };
@@ -192,15 +195,21 @@ function buildSpots(): MapSpot[] {
     spot.days.push(day);
     spot.yourDays.push(day);
   };
-  for (const log of LOGS) {
-    const [m, d, y] = log.date.split('/').map(Number);
-    addYours(log.location, log.commonName, log.category, dateToDay(y, m, d));
-  }
+  const logDay = (date: string) => {
+    const [m, d, y] = date.split('/').map(Number);
+    return dateToDay(y, m, d);
+  };
+  for (const log of LOGS.slice(0, SAMPLE_LOG_COUNT)) addYours(log.location, log.commonName, log.category, logDay(log.date));
   const trips = ['Pittsburgh, PA', 'Pittsburgh, PA', 'Pittsburgh, PA', 'Pittsburgh, PA', 'Philadelphia, PA', 'New York, NY', 'Boston, MA', 'Baltimore, MD', 'Minneapolis, MN'];
   for (let i = 0; i < 70; i++) {
     const place = trips[Math.floor(rand() * trips.length)];
     const pick = ALL_SPECIES[Math.floor(rand() * ALL_SPECIES.length)];
     addYours(place, pick.name, pick.category, randomDay());
+  }
+
+  // Logs you've added, after the sample ones so the rest of the map stays put.
+  for (const log of LOGS.slice(SAMPLE_LOG_COUNT)) {
+    if (log.date) addYours(log.location, log.commonName, log.custom ? 'custom' : log.category, logDay(log.date));
   }
 
   for (const s of spots) {
@@ -211,7 +220,12 @@ function buildSpots(): MapSpot[] {
   return spots.sort((a, b) => b.days.length - a.days.length);
 }
 
-export const MAP_SPOTS: MapSpot[] = buildSpots();
+let built = { count: -1, spots: [] as MapSpot[] };
+/** Every circle on the map; rebuilt when you add a log. */
+export function mapSpots(): MapSpot[] {
+  if (built.count !== LOGS.length) built = { count: LOGS.length, spots: buildSpots() };
+  return built.spots;
+}
 
 /** How many of the sorted days fall between from and to (inclusive). */
 export function countBetween(days: number[], from: number, to: number) {

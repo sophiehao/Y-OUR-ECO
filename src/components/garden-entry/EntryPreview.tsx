@@ -63,10 +63,12 @@ export const EntryPreview = forwardRef<HTMLElement, EntryPreviewProps>(function 
 
         {item.kind === 'log' && (
           <div className={styles.story}>
-            <p className={styles.text}>{item.entry.observations}</p>
-            <div className={styles.photo}>
-              <img src={item.entry.photo} alt={item.entry.commonName} className={styles.photoCover} />
-            </div>
+            {item.entry.observations && <p className={styles.text}>{item.entry.observations}</p>}
+            {item.entry.photo && (
+              <div className={styles.photo}>
+                <img src={item.entry.photo} alt={item.entry.commonName} className={styles.photoCover} />
+              </div>
+            )}
           </div>
         )}
 

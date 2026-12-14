@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Ecosystem, type EcosystemControls } from '../components/ecosystem/Ecosystem';
-import { ECOSYSTEM_CONFIG, type EcosystemView } from '../components/ecosystem/config';
-import type { PlantHover, PlantRef } from '../components/ecosystem/scene';
+import type { EcosystemView } from '../components/ecosystem/config';
+import type { PlantHover, PlantKind, PlantRef } from '../components/ecosystem/scene';
 import { EntryTooltip } from '../components/garden-entry/EntryTooltip';
 import { EntryPreview } from '../components/garden-entry/EntryPreview';
 import { GardenSidebar } from '../components/garden-entry/GardenSidebar';
 import { GardenLegend } from '../components/garden-entry/GardenLegend';
-import { Nudges } from '../components/nudges/Nudges';
-import { REFLECTIONS, entryForPlant } from '../data/entries';
+import { addedCounts, entryForPlant, plantCounts } from '../data/entries';
+import { useEntriesVersion } from '../data/entryStore';
 import type { EntryTarget } from '../components/navigation/openOnArrival';
 import plusIcon from '../assets/icons/plus-lightest-20.svg';
 import styles from './HomePage.module.css';
@@ -18,18 +18,6 @@ const VIEWS: { id: EcosystemView; label: string }[] = [
   { id: 'sphere', label: 'Cluster' },
 ];
 
-/** Plants of each kind in the garden (one per entry). */
-const PLANT_COUNTS = {
-  log: ECOSYSTEM_CONFIG.nLogs,
-  memory: ECOSYSTEM_CONFIG.nMems,
-  reflection: ECOSYSTEM_CONFIG.nRefs,
-};
-
-/** The reflection that answers the greeting card's "new visitors" question. */
-const VISITORS_REFLECTION = Math.max(
-  0,
-  REFLECTIONS.findIndex((r) => r.prompt.startsWith('Did you notice any new visitors')),
-);
 
 /** Tooltip size and gap from the pointer, in stage pixels. */
 const TIP_W = 257;
@@ -53,6 +41,12 @@ export function HomePage({ nudgesOpen, onCloseNudges, onLogNewSighting, onViewEn
   const [selected, setSelected] = useState<PlantRef | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [legendOpen, setLegendOpen] = useState(false);
+  // Re-render (and regrow the garden) when an entry is added.
+  useEntriesVersion();
+  // Plant kinds switched off in the legend.
+  const [hiddenKinds, setHiddenKinds] = useState<PlantKind[]>([]);
+  const toggleKind = (k: PlantKind) =>
+    setHiddenKinds((h) => (h.includes(k) ? h.filter((x) => x !== k) : [...h, k]));
   const homeRef = useRef<HTMLElement>(null);
   const gardenRef = useRef<EcosystemControls>(null);
   const previewRef = useRef<HTMLElement>(null);
@@ -110,6 +104,8 @@ export function HomePage({ nudgesOpen, onCloseNudges, onLogNewSighting, onViewEn
         className={styles.scene}
         onHover={onHover}
         onSelect={onSelect}
+        hiddenKinds={hiddenKinds}
+        extra={addedCounts()}
       />
       <div className={styles.topFade} aria-hidden="true" />
 
@@ -135,7 +131,13 @@ export function HomePage({ nudgesOpen, onCloseNudges, onLogNewSighting, onViewEn
         ))}
       </div>
 
-      <GardenLegend open={legendOpen} onToggle={() => setLegendOpen((o) => !o)} counts={PLANT_COUNTS} />
+      <GardenLegend
+        open={legendOpen}
+        onToggle={() => setLegendOpen((o) => !o)}
+        counts={plantCounts()}
+        hidden={hiddenKinds}
+        onToggleKind={toggleKind}
+      />
 
       <GardenSidebar
         open={sidebarOpen}
@@ -146,12 +148,6 @@ export function HomePage({ nudgesOpen, onCloseNudges, onLogNewSighting, onViewEn
         onView={viewPlant}
       />
 
-      {nudgesOpen && (
-        <Nudges
-          onClose={onCloseNudges}
-          onViewReflection={() => viewPlant({ kind: 'reflection', ordinal: VISITORS_REFLECTION })}
-        />
-      )}
 
       {hover && showTip && (
         <EntryTooltip item={entryForPlant(hover.kind, hover.ordinal)} x={hover.x} y={hover.y} />

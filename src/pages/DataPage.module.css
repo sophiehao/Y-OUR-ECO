@@ -62,13 +62,14 @@
   );
 }
 
-/* All / Yours and Filter, top right (16px apart). */
+/* All/Yours over the Filter button, left of the map (Figma 728:4065: 27, 211). */
 .controls {
   position: absolute;
-  right: 72px;
-  top: 64px;
+  left: 27px;
+  top: 211px;
   z-index: 10;
   display: flex;
+  flex-direction: column;
   gap: 16px;
   align-items: flex-start;
   animation: rise 520ms var(--ease-out) 140ms backwards;
@@ -146,12 +147,12 @@
   outline: 2px solid var(--color-neutral-black);
   outline-offset: 2px;
 }
-/* Filter menu (Figma "Filter"): 213px, rows split by fine lines. Its top-right
-   sits under the Filter button. */
+/* Filter menu (Figma "Filter"): 213px, rows split by fine lines. It drops
+   just below the Filter button. */
 .filter {
   position: absolute;
-  right: -6px;
-  top: 49px;
+  left: 0;
+  top: calc(100% + 8px);
   display: flex;
   flex-direction: column;
   gap: 4px;

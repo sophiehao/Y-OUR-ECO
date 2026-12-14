@@ -9,7 +9,9 @@
  * so every plant counted in the legend has an entry of its own.
  */
 import fireflyFieldPhoto from '../assets/photos/memory-fireflies-field.png';
-import { LOGS, type LogEntry } from './logs';
+import { LOGS, SAMPLE_LOG_COUNT, type LogEntry } from './logs';
+import { entriesChanged, loadSaved, save } from './entryStore';
+import { ECOSYSTEM_CONFIG } from '../components/ecosystem/config';
 import { EXTRA_MEMORIES, EXTRA_REFLECTIONS } from './sampleEntries';
 import type { CSSProperties } from 'react';
 
@@ -72,6 +74,68 @@ export const REFLECTIONS: ReflectionEntry[] = [
   ...EXTRA_REFLECTIONS,
 ];
 
+/* ---------- memories and reflections you add ----------
+ * From the greeting cards. Kept in this browser (entryStore.ts) and added to
+ * MEMORIES / REFLECTIONS, so the garden, sidebar and galleries include them. */
+
+const MEMORY_KEY = 'yourEco.addedMemories';
+const REFLECTION_KEY = 'yourEco.addedReflections';
+const SAMPLE_MEMORY_COUNT = MEMORIES.length;
+const SAMPLE_REFLECTION_COUNT = REFLECTIONS.length;
+MEMORIES.push(...loadSaved<MemoryEntry>(MEMORY_KEY));
+REFLECTIONS.push(...loadSaved<ReflectionEntry>(REFLECTION_KEY));
+
+/** Add a memory, or update it if one with this id was already added. */
+export function saveMemory(m: MemoryEntry) {
+  const i = MEMORIES.findIndex((x, n) => n >= SAMPLE_MEMORY_COUNT && x.id === m.id);
+  if (i >= 0) MEMORIES[i] = m;
+  else MEMORIES.push(m);
+  save(MEMORY_KEY, MEMORIES.slice(SAMPLE_MEMORY_COUNT));
+  entriesChanged();
+}
+/** Add a reflection, or update it if one with this id was already added. */
+export function saveReflection(r: ReflectionEntry) {
+  const i = REFLECTIONS.findIndex((x, n) => n >= SAMPLE_REFLECTION_COUNT && x.id === r.id);
+  if (i >= 0) REFLECTIONS[i] = r;
+  else REFLECTIONS.push(r);
+  save(REFLECTION_KEY, REFLECTIONS.slice(SAMPLE_REFLECTION_COUNT));
+  entriesChanged();
+}
+
+/**
+ * The sample garden has a fixed number of plants of each kind (config.ts),
+ * shared out over the sample entries. Each entry you add grows one more plant
+ * of its kind, after those.
+ */
+const BASE_PLANTS = {
+  log: ECOSYSTEM_CONFIG.nLogs,
+  memory: ECOSYSTEM_CONFIG.nMems,
+  reflection: ECOSYSTEM_CONFIG.nRefs,
+};
+function kindLists(kind: GardenEntry['kind']) {
+  if (kind === 'log') return { all: LOGS as GardenEntry['entry'][], sample: SAMPLE_LOG_COUNT };
+  if (kind === 'memory') return { all: MEMORIES as GardenEntry['entry'][], sample: SAMPLE_MEMORY_COUNT };
+  return { all: REFLECTIONS as GardenEntry['entry'][], sample: SAMPLE_REFLECTION_COUNT };
+}
+/** How many entries of each kind you've added: one extra plant each. */
+export function addedCounts() {
+  return {
+    log: LOGS.length - SAMPLE_LOG_COUNT,
+    memory: MEMORIES.length - SAMPLE_MEMORY_COUNT,
+    reflection: REFLECTIONS.length - SAMPLE_REFLECTION_COUNT,
+  };
+}
+/** Plants of each kind in the garden right now. */
+export function plantCounts() {
+  const a = addedCounts();
+  return { log: BASE_PLANTS.log + a.log, memory: BASE_PLANTS.memory + a.memory, reflection: BASE_PLANTS.reflection + a.reflection };
+}
+/** Which plant shows entry i of a kind (its first plant, for sample entries). */
+function plantForEntry(kind: GardenEntry['kind'], i: number) {
+  const { sample } = kindLists(kind);
+  return i < sample ? i : BASE_PLANTS[kind] + (i - sample);
+}
+
 export type GardenEntry =
   | { kind: 'log'; entry: LogEntry }
   | { kind: 'memory'; entry: MemoryEntry }
@@ -79,9 +143,10 @@ export type GardenEntry =
 
 /** The entry shown by the nth plant of a kind. */
 export function entryForPlant(kind: GardenEntry['kind'], ordinal: number): GardenEntry {
-  if (kind === 'log') return { kind, entry: LOGS[ordinal % LOGS.length] };
-  if (kind === 'memory') return { kind, entry: MEMORIES[ordinal % MEMORIES.length] };
-  return { kind, entry: REFLECTIONS[ordinal % REFLECTIONS.length] };
+  const { all, sample } = kindLists(kind);
+  // Plants past the sample garden belong to the entries you added, in order.
+  const i = ordinal >= BASE_PLANTS[kind] ? sample + (ordinal - BASE_PLANTS[kind]) : ordinal % sample;
+  return { kind, entry: all[Math.min(i, all.length - 1)] } as GardenEntry;
 }
 
 /** One row of the sidebar: an entry and the first plant that shows it. */
@@ -109,17 +174,17 @@ export function entriesNewestFirst(): ListedEntry[] {
   const rows: ListedEntry[] = [
     ...LOGS.map((entry, i) => ({
       item: { kind: 'log' as const, entry },
-      plant: { kind: 'log' as const, ordinal: i },
+      plant: { kind: 'log' as const, ordinal: plantForEntry('log', i) },
       text: [entry.commonName, entry.scientificName, entry.location, entry.observations].join(' '),
     })),
     ...MEMORIES.map((entry, i) => ({
       item: { kind: 'memory' as const, entry },
-      plant: { kind: 'memory' as const, ordinal: i },
+      plant: { kind: 'memory' as const, ordinal: plantForEntry('memory', i) },
       text: [entry.prompt, entry.body].join(' '),
     })),
     ...REFLECTIONS.map((entry, i) => ({
       item: { kind: 'reflection' as const, entry },
-      plant: { kind: 'reflection' as const, ordinal: i },
+      plant: { kind: 'reflection' as const, ordinal: plantForEntry('reflection', i) },
       text: [entry.prompt, entry.body ?? ''].join(' '),
     })),
   ];

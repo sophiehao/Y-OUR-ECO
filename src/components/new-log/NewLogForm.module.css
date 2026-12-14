@@ -381,6 +381,32 @@
   width: 237.67%;
   height: 166.74%;
   max-width: none;
+  transition: left 500ms var(--ease-out), top 500ms var(--ease-out);
+}
+/* The suggestions can hang below the box (the map clips itself). */
+.mapArea {
+  overflow: visible;
+}
+/* A known place: its dot sits in the middle and the box steps down below it. */
+.locationDot {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  pointer-events: none;
+  animation: dot-in 300ms var(--ease-out);
+}
+@keyframes dot-in {
+  from {
+    opacity: 0;
+    scale: 0.6;
+  }
+}
+.mapArea[data-located] .locationInput {
+  translate: 0 74px;
+}
+.locationInput {
+  transition: translate 300ms var(--ease-out);
 }
 
 .pillButton {
@@ -409,6 +435,8 @@
 .locationInput {
   position: relative;
   width: 240px;
+}
+.locationInput input {
   background: var(--color-bg-light);
 }
 
@@ -455,7 +483,23 @@
 @media (prefers-reduced-motion: reduce) {
   .overlay,
   .dialog,
-  .submit {
+  .submit,
+  .locationDot {
     animation: none;
   }
+  .mapImage img,
+  .locationInput {
+    transition: none;
+  }
+}
+
+/* Time box and the AM/PM picker side by side, bottoms lined up, 8px apart. */
+.timeRow {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+.ampm {
+  width: 76px;
+  height: 47px;
 }

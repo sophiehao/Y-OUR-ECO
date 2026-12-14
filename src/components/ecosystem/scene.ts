@@ -27,7 +27,11 @@ interface Templates {
   cups: THREE.BufferGeometry[];
   all: THREE.BufferGeometry[];
 }
-interface Params extends EcosystemConfig { weights: number[] }
+interface Params extends EcosystemConfig {
+  weights: number[];
+  /** Entries added since the sample garden (log, memory, reflection): one extra plant each. */
+  extra: [number, number, number];
+}
 interface TreeCtx {
   root: V3; size: number; rng: Rng; P: Params; pick: () => number; stalkColorIdx: number;
   segs: Seg[]; tips: Tip[]; budget: { tips: number }; R: number; webs: Web[]; wrng: Rng; webP: number;
@@ -61,6 +65,10 @@ export interface EcosystemHandle {
   clearSelection(): void;
   /** Zoom to a plant, as if it had been clicked. */
   selectPlant(plant: PlantRef): void;
+  /** Grow one extra plant per entry added since the sample garden (log, memory, reflection). */
+  setExtraPlants(n: [number, number, number]): void;
+  /** Hide these kinds of plant (the legend's switches). */
+  setHiddenKinds(kinds: PlantKind[]): void;
   dispose(): void;
 }
 
@@ -88,6 +96,11 @@ interface FocusUniforms {
   uSel: { value: number };
   uDim: { value: number };
   uMask: { value: number };
+  /** Each plant's kind (0 log, 1 memory, 2 reflection), one texel per plant. */
+  uKinds: { value: THREE.DataTexture | null };
+  uKindsW: { value: number };
+  /** Kinds switched off in the legend (1 = hidden), as log / memory / reflection. */
+  uHide: { value: THREE.Vector3 };
 }
 
 /** Draw everything a plant is made of in the transparent pass, before the web shell. */
@@ -96,10 +109,15 @@ const PLANT_ORDER = -2;
 const PLANT_LAYER = 1;
 
 // GLSL shared by the plant shaders: fade the other plants, or draw the mask.
-const FOCUS_VERT_PARS = 'attribute float aPlant;\nuniform float uSel;\nvarying float vFocus;\n';
-const FOCUS_VERT = 'vFocus = 1.0 - step(0.5, abs(aPlant - uSel));';
-const FOCUS_FRAG_PARS = 'uniform float uDim, uMask;\nvarying float vFocus;\n';
+const FOCUS_VERT_PARS =
+  'attribute float aPlant;\nuniform float uSel;\nvarying float vFocus;\n' +
+  'uniform sampler2D uKinds;\nuniform float uKindsW;\nuniform vec3 uHide;\nvarying float vHide;\n';
+const FOCUS_VERT = `vFocus = 1.0 - step(0.5, abs(aPlant - uSel));
+  float plantKind = aPlant < -0.5 ? -1.0 : texture2D(uKinds, vec2((aPlant + 0.5) / uKindsW, 0.5)).r;
+  vHide = plantKind < -0.5 ? 0.0 : (plantKind < 0.5 ? uHide.x : (plantKind < 1.5 ? uHide.y : uHide.z));`;
+const FOCUS_FRAG_PARS = 'uniform float uDim, uMask;\nvarying float vFocus;\nvarying float vHide;\n';
 const FOCUS_FRAG = `
+  if (vHide > 0.5) discard;
   if (uMask > 0.5) { if (vFocus < 0.5) discard; gl_FragColor = vec4(1.0, 1.0, 1.0, gl_FragColor.a); }
   else gl_FragColor.a *= mix(uDim, 1.0, vFocus);`;
 
@@ -502,7 +520,7 @@ export function createEcosystem(
 ): EcosystemHandle {
   let VIEW: EcosystemView = initialView;
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const P: Params = { ...cfg, weights: PLANT_COLORS.map((c) => c.weight) };
+  const P: Params = { ...cfg, weights: PLANT_COLORS.map((c) => c.weight), extra: [0, 0, 0] };
   const PALETTE = PLANT_COLORS;
   const surfN = (p: V3) => (VIEW === 'terrain' ? UP.clone() : p.clone().normalize());
 
@@ -540,7 +558,12 @@ export function createEcosystem(
   let plants: PlantBounds[] = [];
   let disposables: { dispose?: () => void }[] = [];
 
-  const focus: FocusUniforms = { uSel: { value: -1 }, uDim: { value: 1 }, uMask: { value: 0 } };
+  const focus: FocusUniforms = {
+    uSel: { value: -1 }, uDim: { value: 1 }, uMask: { value: 0 },
+    uKinds: { value: null }, uKindsW: { value: 1 }, uHide: { value: new THREE.Vector3() },
+  };
+  // Kinds switched off in the legend: hidden from view and from hovering.
+  const hiddenKinds = new Set<PlantKind>();
   const surfaceMat = makeSurfaceMat();
   const gridMat = makeGridMat();
   const lichenMat = makePlantMat(0.32, focus);
@@ -895,6 +918,13 @@ export function createEcosystem(
     const gold = Math.PI * (3 - Math.sqrt(5));
     const budget = { tips: 120000 };
     const roots: { p: V3; size: number }[] = [];
+    let baseCount = 0;
+    const extraPlants: { kind: number; xr: Rng }[] = [];
+    P.extra.forEach((n, kind) => {
+      for (let k = 0; k < n; k++) {
+        extraPlants.push({ kind, xr: mulberry32(((P.seed >>> 0) ^ Math.imul(k + 1, 0x51ed27) ^ Math.imul(kind + 1, 0x2c1b3c6d)) >>> 0) });
+      }
+    });
     if (VIEW === 'terrain') {
       const W = R * P.tSize;
       const hot = [{ x: 0, z: 0, s: W * 0.22, w: 1 }];
@@ -911,6 +941,20 @@ export function createEcosystem(
         const size = Math.max(0.3, (1 + (P.sizeVar / 100) * (Math.pow(rng(), 1.6) * 2.2 - 0.75)) * (0.75 + dens * 0.5));
         roots.push({ p: new THREE.Vector3(x, 0, z), size });
       }
+      baseCount = roots.length;
+      // New entries: extra plants, each with its own random stream, so nothing else moves.
+      for (const { xr } of extraPlants) {
+        for (let t = 0; t < 400; t++) {
+          const a = xr() * 6.283, d = W * 0.6 * Math.sqrt(xr());
+          const x = Math.cos(a) * d, z = Math.sin(a) * d;
+          let dens = 0.12;
+          for (const h of hot) { const dx = x - h.x, dz = z - h.z; dens = Math.max(dens, h.w * Math.exp(-(dx * dx + dz * dz) / (2 * h.s * h.s))); }
+          if (xr() > (1 - clump) + clump * dens && t < 399) continue;
+          const size = Math.max(0.3, (1 + (P.sizeVar / 100) * (Math.pow(xr(), 1.6) * 2.2 - 0.75)) * (0.75 + dens * 0.5));
+          roots.push({ p: new THREE.Vector3(x, 0, z), size });
+          break;
+        }
+      }
     } else {
       for (let i = 0; i < N; i++) {
         const y = 1 - ((i + 0.5) / N) * 2;
@@ -922,7 +966,16 @@ export function createEcosystem(
         const size = Math.max(0.3, 1 + (P.sizeVar / 100) * (Math.pow(rng(), 1.6) * 2.2 - 0.75));
         roots.push({ p: dir.multiplyScalar(R), size });
       }
+      baseCount = roots.length;
+      for (const { xr } of extraPlants) {
+        const dir = new THREE.Vector3(xr() - 0.5, xr() - 0.5, xr() - 0.5).normalize();
+        const size = Math.max(0.3, 1 + (P.sizeVar / 100) * (Math.pow(xr(), 1.6) * 2.2 - 0.75));
+        roots.push({ p: dir.multiplyScalar(R), size });
+      }
     }
+    // Plants past the sample garden: the entries you added, logs then memories then reflections.
+    kinds.length = baseCount;
+    for (let k = 0; k < roots.length - baseCount; k++) kinds.push(extraPlants[k].kind);
     const tpl = makePlantTemplates(P);
     disposables.push(...tpl.all);
     const parts: Parts = new Map();
@@ -970,6 +1023,14 @@ export function createEcosystem(
         normal: surfN(root),
       });
     }
+
+    // One texel per plant holding its kind, so the shaders can hide a kind.
+    const kindData = Float32Array.from(kinds.slice(0, roots.length));
+    const kindTex = new THREE.DataTexture(kindData, Math.max(1, kindData.length), 1, THREE.RedFormat, THREE.FloatType);
+    kindTex.needsUpdate = true;
+    disposables.push(kindTex);
+    focus.uKinds.value = kindTex;
+    focus.uKindsW.value = Math.max(1, kindData.length);
 
     const group = new THREE.Group();
 
@@ -1277,6 +1338,7 @@ export function createEcosystem(
     const globeDist = VIEW === 'sphere' && ray.intersectSphere(globe, _hit) ? ray.origin.distanceTo(_hit) : Infinity;
     let best: PlantBounds | null = null, bestDist = Infinity;
     for (const pl of plants) {
+      if (hiddenKinds.has(pl.kind)) continue;
       // The measured sphere is generous; use its inner part for a tighter hit area.
       const hitR = pl.radius * cfg.hoverHitScale;
       if (ray.distanceSqToPoint(pl.center) > hitR * hitR) continue;
@@ -1514,7 +1576,26 @@ export function createEcosystem(
       build();
     },
     clearSelection,
+    setExtraPlants(n) {
+      if (n.every((v, i) => v === P.extra[i])) return;
+      // Regrowing drops any selection without animating back, as switching view does.
+      if (selected) { selected = null; callbacks.onSelect?.(null); }
+      focusLevel = focusTarget = 0; focus.uSel.value = -1;
+      if (homePose) { controls.minDistance = homePose.minDistance; homePose = null; }
+      tween = null; controls.enabled = true; controls.autoRotate = !reduceMotion;
+      setHovered(null);
+      P.extra = [n[0], n[1], n[2]];
+      build();
+    },
+    setHiddenKinds(kinds) {
+      hiddenKinds.clear();
+      kinds.forEach((k) => hiddenKinds.add(k));
+      focus.uHide.value.set(+hiddenKinds.has('log'), +hiddenKinds.has('memory'), +hiddenKinds.has('reflection'));
+      if (hovered && hiddenKinds.has(hovered.kind)) setHovered(null);
+      if (selected && hiddenKinds.has(selected.kind)) clearSelection();
+    },
     selectPlant(ref) {
+      if (hiddenKinds.has(ref.kind)) return;
       const pl = plants.find((p) => p.kind === ref.kind && p.ordinal === ref.ordinal);
       if (pl) { setHovered(null); selectPlant(pl); }
     },

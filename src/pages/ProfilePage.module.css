@@ -183,110 +183,12 @@
   display: block;
 }
 
-/* "Your activity" card: 474 × 474, at top 383 (221px into the sheet). */
+/* "Your activity" card (shared with Logging): 474 × 474, 221px into the sheet. */
 .activity {
   position: absolute;
   left: 79px;
   top: 220px;
-  width: 474px;
-  height: 474.418px;
-  padding: 21.77px 0 0 35.26px;
-  border-radius: 4px;
-  background: var(--color-card);
-  color: var(--color-neutral-white);
   animation: rise 600ms var(--ease-out) 260ms backwards;
-}
-.activityTitle {
-  margin: 0 0 46px;
-  font-family: var(--font-mono);
-  font-size: 32px;
-  font-weight: 400;
-  line-height: 1.5;
-}
-
-/* The table: 403 wide with a 1px Neutral/Medium frame, the header in its own
-   48px box, sections split by lines, and a column line 207px in. */
-.table {
-  width: 403px;
-  height: 298px;
-  border: 1px solid var(--color-neutral-medium);
-  border-collapse: collapse;
-  table-layout: fixed;
-}
-.table th,
-.table td {
-  padding: 0;
-  text-align: left;
-  vertical-align: middle;
-  white-space: nowrap;
-}
-.table th {
-  width: 207px;
-  padding-left: 25px;
-  font-family: var(--font-heading);
-  font-size: 16px;
-  font-weight: 400;
-  line-height: 1.2;
-}
-.table td,
-.table thead th + th {
-  padding-left: 33px;
-  border-left: 1px solid var(--color-neutral-medium);
-}
-.table td {
-  font-family: var(--font-mono);
-  font-size: 18px;
-  line-height: 1.5;
-}
-.table td.date {
-  font-family: var(--font-heading);
-  font-size: 16px;
-  line-height: 1.2;
-}
-.table thead tr {
-  height: 47px;
-  border-bottom: 1px solid var(--color-neutral-medium);
-}
-.table thead th {
-  padding-left: 19px;
-}
-.table thead th + th {
-  padding-left: 33px;
-}
-.table tbody + tbody {
-  border-top: 1px solid var(--color-neutral-medium);
-}
-/* Row spacing to match the design: 8px between rows, roomy top and bottom. */
-.table tbody tr {
-  height: 35px;
-}
-.table tbody tr:first-child th,
-.table tbody tr:first-child td {
-  padding-top: 8px;
-}
-.table tbody tr:last-child th,
-.table tbody tr:last-child td {
-  padding-bottom: 8px;
-}
-.table tbody:last-child tr {
-  height: 63px;
-}
-.table tbody:last-child th,
-.table tbody:last-child td {
-  padding-top: 0;
-  padding-bottom: 6px;
-}
-.table tbody tr {
-  animation: fade 500ms var(--ease-out) backwards;
-}
-.table tbody:nth-of-type(1) tr {
-  animation-delay: 480ms;
-}
-.table tbody:nth-of-type(2) tr {
-  animation-delay: 560ms;
-}
-.table tbody:nth-of-type(3) tr {
-  animation-delay: 640ms;
 }
 
 @keyframes rise {
@@ -317,8 +219,7 @@
   .backSheet,
   .sheet,
   .paperclip,
-  .activity,
-  .table tbody tr {
+  .activity {
     animation: none;
   }
   .edit {

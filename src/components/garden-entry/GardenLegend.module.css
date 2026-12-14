@@ -78,10 +78,36 @@
   padding: 20px;
   border-radius: 4px;
   background: var(--color-neutral-lightest);
+  border: 1px solid transparent;
   font-family: var(--font-heading);
   font-size: 16px;
   line-height: 1.2;
   text-align: center;
+  cursor: pointer;
+  transition: opacity 200ms var(--ease-out), border-color 200ms var(--ease-out),
+    background-color 200ms var(--ease-out);
+}
+.tile:hover {
+  border-color: var(--color-neutral-light);
+}
+.tile img {
+  transition: opacity 200ms var(--ease-out), filter 200ms var(--ease-out);
+}
+/* Switched off: the tile goes pale and its plant icon grey. */
+.tile[aria-pressed='false'] {
+  background: transparent;
+  border-color: var(--color-neutral-lightest);
+}
+.tile[aria-pressed='false'] img {
+  opacity: 0.35;
+  filter: grayscale(1);
+}
+.tile[aria-pressed='false'] .tileLabel,
+.tile[aria-pressed='false'] .tileCount {
+  color: var(--color-neutral-medium);
+}
+.tile[aria-pressed='false'] .tileLabel {
+  text-decoration: line-through;
 }
 .tileLabel {
   color: #000;
@@ -92,7 +118,9 @@
 
 @media (prefers-reduced-motion: reduce) {
   .caret,
-  .body {
+  .body,
+  .tile,
+  .tile img {
     transition: none;
   }
 }

@@ -4,6 +4,7 @@ import {
   createEcosystem,
   type EcosystemHandle,
   type PlantHover,
+  type PlantKind,
   type PlantRef,
 } from './scene';
 
@@ -14,6 +15,10 @@ interface EcosystemProps {
   onHover?(hover: PlantHover | null): void;
   /** A plant was clicked and the camera zooms to it; null when zoomed back out. */
   onSelect?(plant: PlantRef | null): void;
+  /** Kinds of plant switched off in the legend. */
+  hiddenKinds?: PlantKind[];
+  /** Entries added since the sample garden; each grows one more plant of its kind. */
+  extra?: { log: number; memory: number; reflection: number };
 }
 
 export interface EcosystemControls {
@@ -29,7 +34,7 @@ export interface EcosystemControls {
  * clicking one zooms the camera to it. Tunables live in config.ts.
  */
 export const Ecosystem = forwardRef<EcosystemControls, EcosystemProps>(function Ecosystem(
-  { view, className, onHover, onSelect },
+  { view, className, onHover, onSelect, hiddenKinds, extra },
   ref,
 ) {
   const hostRef = useRef<HTMLDivElement>(null);
@@ -54,6 +59,16 @@ export const Ecosystem = forwardRef<EcosystemControls, EcosystemProps>(function 
   useEffect(() => {
     sceneRef.current?.setView(view);
   }, [view]);
+
+  const eLog = extra?.log ?? 0, eMem = extra?.memory ?? 0, eRef = extra?.reflection ?? 0;
+  useEffect(() => {
+    sceneRef.current?.setExtraPlants([eLog, eMem, eRef]);
+  }, [eLog, eMem, eRef]);
+
+  const hiddenKey = (hiddenKinds ?? []).join(',');
+  useEffect(() => {
+    sceneRef.current?.setHiddenKinds(hiddenKey ? (hiddenKey.split(',') as PlantKind[]) : []);
+  }, [hiddenKey]);
 
   useImperativeHandle(
     ref,

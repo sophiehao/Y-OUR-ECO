@@ -38,6 +38,24 @@
   font-size: 14px;
   line-height: 1.5;
 }
+.root[data-variant='short'] .button {
+  padding: 12px 32px 12px 16px;
+  border: 1px solid var(--color-neutral-light);
+  background: transparent;
+  color: var(--color-neutral-black);
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.5;
+  letter-spacing: -0.154px;
+}
+.root[data-variant='short'] .caret {
+  right: 12px;
+}
+.root[data-variant='short'] .option {
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.5;
+}
 .button:focus-visible {
   outline: 2px solid var(--color-neutral-medium);
   outline-offset: 2px;

@@ -5,7 +5,8 @@ import { Binder } from '../components/binder/Binder';
 import { PageModal } from '../components/page-modal/PageModal';
 import { LogGrid } from '../components/log-grid/LogGrid';
 import { LogToolbar, type LogView } from '../components/toolbar/LogToolbar';
-import { NewLogForm } from '../components/new-log/NewLogForm';
+import { NewLogForm, type NewLogDraft } from '../components/new-log/NewLogForm';
+import { saveNewLog } from '../data/newLog';
 import { takeEntryTarget } from '../components/navigation/openOnArrival';
 import styles from './LoggingPage.module.css';
 
@@ -78,6 +79,16 @@ export function LoggingPage() {
     setCreating(false);
     newLogTrigger.current?.focus({ preventScroll: true });
   }, []);
+  // Submitting saves the log (binder, garden, profile and map all update),
+  // then opens its new page.
+  const submitNewLog = useCallback(
+    async (draft: NewLogDraft) => {
+      const log = await saveNewLog(draft);
+      setCreating(false);
+      setOpenLog(log);
+    },
+    [],
+  );
   // "View log" on Home: open that log's page.
   useEffect(() => {
     const target = takeEntryTarget(['log']);
@@ -116,10 +127,7 @@ export function LoggingPage() {
         </div>
       </main>
 
-      {creating && (
-        // Saving isn't wired to the log data yet; submitting closes the form.
-        <NewLogForm onSubmit={closeNewLog} onClose={closeNewLog} />
-      )}
+      {creating && <NewLogForm onSubmit={submitNewLog} onClose={closeNewLog} />}
 
       {openLog && (
         <PageModal

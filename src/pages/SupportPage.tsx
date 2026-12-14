@@ -5,7 +5,6 @@ import penLight from '../assets/icons/pen-light-20.svg';
 import pen from '../assets/icons/pen.svg';
 import brain from '../assets/icons/brain-20.svg';
 import plant from '../assets/icons/plant-light-20.svg';
-import personWalk from '../assets/icons/person-simple-walk-20.svg';
 import caretDown from '../assets/icons/caret-down.svg';
 import caretDownThin from '../assets/icons/caret-down-thin-16.svg';
 import mapPin from '../assets/icons/map-pin.svg';
@@ -31,7 +30,7 @@ function Tag({ children, caret = false, width }: { children: string; caret?: boo
 /**
  * The Support section (third nav icon). Figma "Support" 728:4061: your habitat
  * profile, native plant recommendations and habitat tips, links to
- * registering your yard and to volunteer events, and buttons that open a
+ * registering your yard, and buttons that open a
  * gallery of your past reflections or memories.
  */
 export function SupportPage() {
@@ -242,19 +241,17 @@ export function SupportPage() {
                   <br />
                   Check out more information here to look into how to gain credentials for your work:
                 </p>
-                <button type="button" className={styles.darkButton}>
+                {/* National Wildlife Federation's Certified Wildlife Habitat, in a new tab. */}
+                <a
+                  className={styles.darkButton}
+                  href="https://www.nwf.org/Native-Plant-Habitats/Create-and-Certify"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
                   <img src={plant} alt="" width={20} height={20} />
                   Register here
-                </button>
-              </div>
-              <div className={styles.sideCard}>
-                <p className={styles.sideText}>
-                  There’s events near you that you can help volunteer at and connect with your community more!
-                </p>
-                <button type="button" className={styles.darkButton}>
-                  <img src={personWalk} alt="" width={20} height={20} />
-                  Go to Events
-                </button>
+                  <span className={styles.srOnly}> (opens in a new tab)</span>
+                </a>
               </div>
             </aside>
           </>

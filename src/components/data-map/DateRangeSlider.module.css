@@ -1,10 +1,10 @@
 /* Date slider (Figma 728:4065): a 775px line centred at the top, year labels
-   underneath, and a dated tag above each handle. Moved down 34px from the frame
-   so the tags clear the "Y(OUR) ECO" wordmark in the shared nav. */
+   underneath, and a dated tag above each handle. Tags start 94px down, as in
+   the frame. */
 .slider {
   position: absolute;
   left: calc(50% - 0.5px);
-  top: 68px;
+  top: 94px;
   width: 775px;
   height: 96px;
   transform: translateX(-50%);

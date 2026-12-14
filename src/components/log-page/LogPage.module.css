@@ -307,3 +307,15 @@
   font-size: 14px;
   line-height: 1.5;
 }
+
+/* A log saved without a photo. */
+.noPhoto {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  margin: 0;
+  background: var(--color-neutral-lightest);
+  color: var(--color-neutral-medium);
+  font-size: 14px;
+}

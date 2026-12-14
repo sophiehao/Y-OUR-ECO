@@ -3,6 +3,7 @@
  * "Filled logs" section of the Y(OUR) ECO Figma file.
  */
 import type { CSSProperties } from 'react';
+import { entriesChanged, loadSaved, save } from './entryStore';
 import littleGrayFireflyPhoto from '../assets/photos/little-gray-firefly.png';
 import springTreetopFlasherPhoto from '../assets/photos/spring-treetop-flasher.png';
 import blueOrchardMasonBeePhoto from '../assets/photos/blue-orchard-mason-bee.png';
@@ -64,6 +65,8 @@ export interface LogEntry {
   weather: string;
   observations: string;
   behavior: string;
+  /** Logged with "Custom (other)": it has no folder in the binder yet. */
+  custom?: boolean;
 }
 
 const MAP_DEFAULT: MapView = {
@@ -473,5 +476,31 @@ export const LOGS: LogEntry[] = [
   },
 ];
 
+/* ---------- logs you add ----------
+ * Logs from "Create new log" are kept in this browser (entryStore.ts) and
+ * added to LOGS, so the binder, garden, sidebar, profile and map include them. */
+
+const STORAGE_KEY = 'yourEco.addedLogs';
+/** How many sample logs there are; anything after them was added by you. */
+export const SAMPLE_LOG_COUNT = LOGS.length;
+LOGS.push(...loadSaved<LogEntry>(STORAGE_KEY));
+
+/** Logs you've added (oldest first). */
+export const addedLogs = () => LOGS.slice(SAMPLE_LOG_COUNT);
+
+/** Save a new log and tell everything showing logs to update. */
+export function addLog(log: LogEntry) {
+  LOGS.push(log);
+  save(STORAGE_KEY, addedLogs());
+  entriesChanged();
+}
+
 export const logsByCategory = (id: CategoryId) =>
-  LOGS.filter((log) => log.category === id).sort((a, b) => a.page - b.page);
+  LOGS.filter((log) => log.category === id && !log.custom).sort((a, b) => a.page - b.page);
+
+/** The number printed on a log's page: its place in its folder, counting from
+ *  the front (so a log you add in front of page 1 reads 1, not 0). */
+export function pageNumber(log: LogEntry): number {
+  const i = logsByCategory(log.category).indexOf(log);
+  return i >= 0 ? i + 1 : 1;
+}

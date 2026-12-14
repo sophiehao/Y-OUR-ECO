@@ -19,8 +19,9 @@ interface MenuSelectProps {
   onChange: (value: string) => void;
   /** Shown while nothing is chosen. */
   placeholder?: string;
-  /** "folder": the header's folder picker. "field": a form field (Habitat, Weather). */
-  variant: 'folder' | 'field';
+  /** "folder": the header's folder picker. "field": a form field (Habitat, Weather).
+   *  "short": a small field picker (AM/PM). */
+  variant: 'folder' | 'field' | 'short';
   'aria-label'?: string;
 }
 

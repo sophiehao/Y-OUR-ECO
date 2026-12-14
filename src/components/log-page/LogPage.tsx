@@ -1,5 +1,5 @@
 import type { Category } from '../../data/categories';
-import type { LogEntry } from '../../data/logs';
+import { pageNumber, type LogEntry } from '../../data/logs';
 import { Icon } from '../Icon';
 import styles from './LogPage.module.css';
 
@@ -45,8 +45,8 @@ export function LogPage({ log, category, headingLevel: Heading = 'h3' }: LogPage
       <div className={`${styles.badge} ${styles.badgeLeft}`}>
         <Icon spec={category.badgeIcon} />
       </div>
-      <div className={`${styles.badge} ${styles.badgeRight}`} aria-label={`Page ${log.page}`}>
-        {log.page}
+      <div className={`${styles.badge} ${styles.badgeRight}`} aria-label={`Page ${pageNumber(log)}`}>
+        {pageNumber(log)}
       </div>
 
       <div className={styles.content}>
@@ -72,12 +72,16 @@ export function LogPage({ log, category, headingLevel: Heading = 'h3' }: LogPage
           <div className={styles.media}>
             <div className={styles.column}>
               <div className={styles.photoFrame}>
-                <img
-                  className={log.photoCrop ? styles.photoCropped : styles.photoCover}
-                  style={log.photoCrop}
-                  src={log.photo}
-                  alt={log.commonName}
-                />
+                {log.photo ? (
+                  <img
+                    className={log.photoCrop ? styles.photoCropped : styles.photoCover}
+                    style={log.photoCrop}
+                    src={log.photo}
+                    alt={log.commonName}
+                  />
+                ) : (
+                  <p className={styles.noPhoto}>No photo</p>
+                )}
               </div>
               <div className={styles.captionBox}>
                 {log.caption ? (
@@ -90,14 +94,16 @@ export function LogPage({ log, category, headingLevel: Heading = 'h3' }: LogPage
             <div className={styles.column}>
               <div className={styles.mapFrame}>
                 <img className={styles.mapImage} style={log.map.crop} src={mapImage} alt="" />
-                <img
-                  className={styles.mapMarker}
-                  style={{ left: log.map.pin.x, top: log.map.pin.y }}
-                  src={mapMarker}
-                  alt=""
-                  width={45}
-                  height={45}
-                />
+                {log.location && (
+                  <img
+                    className={styles.mapMarker}
+                    style={{ left: log.map.pin.x, top: log.map.pin.y }}
+                    src={mapMarker}
+                    alt=""
+                    width={45}
+                    height={45}
+                  />
+                )}
               </div>
               <div className={styles.locationBox}>
                 <p className={styles.location}>

@@ -4,6 +4,7 @@ import closeIcon from '../../assets/icons/x.svg';
 import magnifyingGlass from '../../assets/icons/magnifying-glass-14.svg';
 import sidebarRule from '../../assets/ui/sidebar-rule.svg';
 import { entriesNewestFirst } from '../../data/entries';
+import { useEntriesVersion } from '../../data/entryStore';
 import type { PlantRef } from '../ecosystem/scene';
 import { EntryPreview } from './EntryPreview';
 import styles from './GardenSidebar.module.css';
@@ -22,7 +23,6 @@ interface GardenSidebarProps {
   onView(plant: PlantRef): void;
 }
 
-const ALL = entriesNewestFirst();
 
 /**
  * Every entry, newest first, in a panel that slides in from the right
@@ -30,6 +30,9 @@ const ALL = entriesNewestFirst();
  */
 export function GardenSidebar({ open, onToggle, onClose, selected, onFind, onView }: GardenSidebarProps) {
   const [query, setQuery] = useState('');
+  // The list updates when you add a log, memory or reflection.
+  const version = useEntriesVersion();
+  const ALL = useMemo(() => entriesNewestFirst(), [version]);
   const rootRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
 
@@ -57,7 +60,7 @@ export function GardenSidebar({ open, onToggle, onClose, selected, onFind, onVie
   const rows = useMemo(() => {
     const q = query.trim().toLowerCase();
     return q ? ALL.filter((r) => r.text.toLowerCase().includes(q)) : ALL;
-  }, [query]);
+  }, [query, ALL]);
 
   // Bring the selected plant's card into view.
   useEffect(() => {

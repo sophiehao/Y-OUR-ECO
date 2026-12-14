@@ -7,6 +7,8 @@ import plusSmall from '../../assets/icons/plus-16.svg';
 import plusDark from '../../assets/icons/plus-dark.svg';
 import plusLight from '../../assets/icons/plus-light.svg';
 import newsPhoto from '../../assets/photos/nudge-firefly-news.png';
+import { saveMemory, saveReflection } from '../../data/entries';
+import { nowStamp, readPhoto } from '../../data/entryStore';
 
 /*
  * The three greeting cards ("Nudge 4, 5, 6" in Figma 728:3651, 728:3661, 728:3691),
@@ -35,10 +37,13 @@ const NEWS = {
 const CARD_COUNT = 3;
 const CARD_NAMES = ['Memory', 'Reflection', 'News'];
 
+const MEMORY_PROMPT = 'Did tonight remind you of someone or a memory you miss?';
+const REFLECTION_PROMPT = 'Did you notice any new visitors since last week?';
+
 interface NudgesProps {
   onClose: () => void;
-  /** "View reflections": show a reflection plant in the garden. */
-  onViewReflection: () => void;
+  /** "View reflections": open that reflection (yours, if you just answered). */
+  onViewReflection: (id?: string) => void;
 }
 
 export function Nudges({ onClose, onViewReflection }: NudgesProps) {
@@ -54,6 +59,53 @@ export function Nudges({ onClose, onViewReflection }: NudgesProps) {
   const [tags, setTags] = useState(REFLECTION_TAGS);
   const cardRef = useRef<HTMLElement>(null);
   const titleId = useId();
+
+  // What you write here is saved as a memory / reflection (one each per
+  // greeting), when you move to another card, close the cards or press
+  // "View reflections". Saving again updates the same entry.
+  const saved = useRef({
+    stamp: nowStamp(),
+    memoryId: `added-memory-${Date.now()}`,
+    reflectionId: `added-reflection-${Date.now()}`,
+  });
+  const answers = useRef({ memoryText, memoryPhoto, reflectionPhoto, tags });
+  answers.current = { memoryText, memoryPhoto, reflectionPhoto, tags };
+
+  const saveMemoryAnswer = () => {
+    const { memoryText: text, memoryPhoto: photo } = answers.current;
+    if (!text.trim() && !photo) return;
+    saveMemory({
+      id: saved.current.memoryId,
+      prompt: MEMORY_PROMPT,
+      ...saved.current.stamp,
+      body: text.trim(),
+      ...(photo ? { photo } : {}),
+    });
+  };
+  /** Returns the reflection's id when there was something to save. */
+  const saveReflectionAnswer = () => {
+    const { tags: visitors, reflectionPhoto: photo } = answers.current;
+    const added = visitors.slice(REFLECTION_TAGS.length);
+    if (!added.length && !photo) return undefined;
+    saveReflection({
+      id: saved.current.reflectionId,
+      prompt: REFLECTION_PROMPT,
+      ...saved.current.stamp,
+      body: `New visitors: ${visitors.join(', ')}.`,
+      ...(photo ? { photo } : {}),
+    });
+    return saved.current.reflectionId;
+  };
+  const saveRef = useRef({ saveMemoryAnswer, saveReflectionAnswer });
+  saveRef.current = { saveMemoryAnswer, saveReflectionAnswer };
+  // Closing the cards (any way: ×, Escape, clicking a plant) saves both.
+  useEffect(
+    () => () => {
+      saveRef.current.saveMemoryAnswer();
+      saveRef.current.saveReflectionAnswer();
+    },
+    [],
+  );
 
   // Greet with focus on the card so keyboard users land in it.
   useEffect(() => {
@@ -72,6 +124,8 @@ export function Nudges({ onClose, onViewReflection }: NudgesProps) {
   const go = (i: number) => {
     const next = Math.max(0, Math.min(CARD_COUNT - 1, i));
     if (next === index) return;
+    if (index === 0) saveMemoryAnswer();
+    if (index === 1) saveReflectionAnswer();
     setDir(next > index ? 'next' : 'prev');
     setIndex(next);
   };
@@ -152,7 +206,14 @@ export function Nudges({ onClose, onViewReflection }: NudgesProps) {
                   onPhoto={setReflectionPhoto}
                 />
               </div>
-              <button type="button" className={styles.primary} onClick={onViewReflection}>
+              <button
+                type="button"
+                className={styles.primary}
+                onClick={() => {
+                  saveMemoryAnswer();
+                  onViewReflection(saveReflectionAnswer());
+                }}
+              >
                 View reflections
               </button>
             </section>
@@ -236,7 +297,7 @@ function PhotoButton({
   const inputRef = useRef<HTMLInputElement>(null);
   const pick = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) onPhoto(URL.createObjectURL(file));
+    if (file) readPhoto(file).then(onPhoto);
   };
 
   return (
@@ -273,7 +334,7 @@ function PhotoBox({
   const inputRef = useRef<HTMLInputElement>(null);
   const pick = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) onPhoto(URL.createObjectURL(file));
+    if (file) readPhoto(file).then(onPhoto);
   };
 
   return (

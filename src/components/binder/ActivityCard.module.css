@@ -17,8 +17,11 @@
   width: 474px;
   height: 474.418px;
   overflow: hidden;
+  border-radius: 4px;
   background: var(--color-card);
   color: var(--color-neutral-white);
+}
+.tilted {
   transform: rotate(-2deg);
 }
 
@@ -71,6 +74,7 @@
   font-family: var(--font-heading);
   font-size: 16px;
   line-height: 1.2;
+  letter-spacing: -0.176px;
   white-space: nowrap;
 }
 
@@ -103,6 +107,7 @@
   font-family: var(--font-heading);
   font-size: 16px;
   line-height: 1.2;
+  letter-spacing: -0.176px;
 }
 .row dd {
   margin: 0;
@@ -114,13 +119,17 @@
 
 .startedRow {
   position: absolute;
-  left: 26.26px;
-  top: 253.02px;
-  width: 268px;
+  left: 26.55px;
+  top: 253.23px;
+  width: 289px;
   margin: 0;
 }
+/* The start date is in the mono type, like the other totals. */
 .startedRow dd {
   margin: 0;
+  font-family: var(--font-mono);
+  font-size: 18px;
+  letter-spacing: -0.198px;
 }
 
 .ruleOne,

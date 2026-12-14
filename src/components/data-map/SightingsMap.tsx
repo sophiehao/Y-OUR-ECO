@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import type { MapSpot } from '../../data/sightings';
 import usMap from '../../assets/map/us-map.svg';
+import stateLines from '../../assets/map/us-states.svg';
 import mapPin from '../../assets/icons/map-pin.svg';
 import styles from './SightingsMap.module.css';
 
@@ -22,6 +23,9 @@ interface SightingsMapProps {
 }
 
 /** The US map with one translucent circle per species and place (Figma 728:4065). */
+/** Circles this size or smaller (radius, map px) are drawn in the darker green. */
+const SMALL_R = 30;
+
 export function SightingsMap({ spots, summary }: SightingsMapProps) {
   const [hoverId, setHoverId] = useState<string | null>(null);
   // Circles grow in one after another the first time the page opens.
@@ -36,12 +40,14 @@ export function SightingsMap({ spots, summary }: SightingsMapProps) {
     };
   }, []);
 
+  const softId = useId();
   const hovered = spots.find((s) => s.spot.id === hoverId && s.count > 0);
   const anyShown = spots.some((s) => s.count > 0);
 
   return (
     <div className={styles.map}>
       <img className={styles.land} src={usMap} alt="" width={MAP_W} height={MAP_H} />
+      <img className={styles.land} src={stateLines} alt="" width={MAP_W} height={MAP_H} />
 
       <svg
         className={styles.dots}
@@ -52,6 +58,18 @@ export function SightingsMap({ spots, summary }: SightingsMapProps) {
         aria-label={summary}
         onPointerLeave={() => setHoverId(null)}
       >
+        {/* Soft-edged dot (Figma 728:4082): solid to 84% of the radius, then fading out. */}
+        <defs>
+          <radialGradient id={`${softId}-light`} className={styles.light}>
+            <stop offset="0.836538" className={styles.stopSolid} />
+            <stop offset="1" className={styles.stopClear} />
+          </radialGradient>
+          {/* Small, concentrated circles take the darker green so they stand out. */}
+          <radialGradient id={`${softId}-dark`} className={styles.dark}>
+            <stop offset="0.836538" className={styles.stopSolid} />
+            <stop offset="1" className={styles.stopClear} />
+          </radialGradient>
+        </defs>
         {spots.map(({ spot, count, radius }, i) => {
           const shown = grown && count > 0;
           return (
@@ -60,6 +78,7 @@ export function SightingsMap({ spots, summary }: SightingsMapProps) {
               className={styles.spot}
               r={1}
               data-tone={spot.tone}
+              fill={`url(#${softId}-${radius <= SMALL_R ? 'dark' : 'light'})`}
               data-hidden={!shown || undefined}
               data-hovered={hovered?.spot.id === spot.id || undefined}
               style={{

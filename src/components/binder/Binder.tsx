@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, FocusEvent, PointerEvent } from 'react';
 import { CATEGORIES } from '../../data/categories';
 import { logsByCategory, type LogEntry } from '../../data/logs';
+import { useEntriesVersion } from '../../data/entryStore';
 import { LogPage } from '../log-page/LogPage';
 import { ActivityCard } from './ActivityCard';
 import { Folder } from './Folder';
@@ -34,7 +35,9 @@ export function Binder({ frozen, onOpenLog }: BinderProps) {
   const width = stage.width / scale;
   const layout = useMemo(() => layoutFor(open, width), [open, width]);
   const top = stackTop(stage.height, scale);
-  const pages = useMemo(() => CATEGORIES.map((c) => logsByCategory(c.id)), []);
+  const version = useEntriesVersion();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const pages = useMemo(() => CATEGORIES.map((c) => logsByCategory(c.id)), [version]);
 
   // After a switch, ignore tabs until the slide settles, then ignore the tab
   // that ended up under the pointer until the pointer leaves it. This stops

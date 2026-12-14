@@ -4,6 +4,10 @@ import { CATEGORIES, type IconSpec } from '../../data/categories';
 import type { CategoryId } from '../../data/logs';
 import { Icon } from '../Icon';
 import { MenuSelect, type MenuOption } from './MenuSelect';
+import { SuggestInput, type Suggestion } from './SuggestInput';
+import { DateField } from './DateField';
+import { SPECIES_GUIDE } from '../../data/speciesGuide';
+import { PLACES, findPlace } from '../../data/places';
 import styles from './NewLogForm.module.css';
 
 import closeIcon from '../../assets/icons/x.svg';
@@ -16,6 +20,7 @@ import plantIcon from '../../assets/icons/plant.svg';
 import cloudIcon from '../../assets/icons/cloud.svg';
 import formFireflies from '../../assets/icons/form-fireflies.svg';
 import mapImage from '../../assets/ui/map.png';
+import mapMarker from '../../assets/ui/map-pin-marker.svg';
 import { FOLDER_MENU, type FolderChoice } from '../../data/folderMenu';
 import lineLeft from '../../assets/ui/new-log-line-left.svg';
 import lineTitle from '../../assets/ui/new-log-line-title.svg';
@@ -30,6 +35,18 @@ const FOLDER_OPTIONS: MenuOption[] = FOLDER_MENU.map((f) =>
   f.icon ? { value: f.id, label: f.label, icon: f.icon } : { value: f.id, label: f.label, swatch: true },
 );
 export type { FolderChoice };
+
+const FOLDER_ICON = new Map(FOLDER_MENU.map((f) => [f.id, f.icon]));
+const PLACE_SUGGESTIONS: Suggestion[] = PLACES.map((p) => ({ value: p.name }));
+
+/** The map image's size inside the location box, as a share of the box (from the design). */
+const MAP_SCALE = { w: 2.3767, h: 1.6674 };
+
+/** Keep only digits (up to four) and put the colon in: "930" → "9:30", "1245" → "12:45". */
+function formatTime(raw: string) {
+  const d = raw.replace(/\D/g, '').slice(0, 4);
+  return d.length <= 2 ? d : `${d.slice(0, d.length - 2)}:${d.slice(-2)}`;
+}
 
 const HABITATS = ['Grassland', 'Forest', 'Wetland', 'Shoreline', 'Desert', 'Mountain', 'Urban', 'Garden'];
 const WEATHER = ['Sunny', 'Partly cloudy', 'Cloudy', 'Rainy', 'Foggy', 'Windy', 'Snowy'];
@@ -70,6 +87,13 @@ export function NewLogForm({ initialCategory = 'fireflies', onSubmit, onClose }:
   const [photo, setPhoto] = useState<File | null>(null);
   const [photoUrl, setPhotoUrl] = useState<string | null>(null);
   const [addingLocation, setAddingLocation] = useState(false);
+  // Identification and location suggest as you type.
+  const [commonName, setCommonName] = useState('');
+  const [scientificName, setScientificName] = useState('');
+  const [location, setLocation] = useState('');
+  const [time, setTime] = useState('');
+  const [ampm, setAmpm] = useState<'AM' | 'PM'>('AM');
+  const place = findPlace(location);
   const locationRef = useRef<HTMLInputElement>(null);
 
   const current = CATEGORIES.find((c) => c.id === category);
@@ -95,16 +119,30 @@ export function NewLogForm({ initialCategory = 'fireflies', onSubmit, onClose }:
     if (addingLocation) locationRef.current?.focus();
   }, [addingLocation]);
 
+  // The current folder's species come first.
+  const guide = [...SPECIES_GUIDE].sort((a, b) => +(a.category !== category) - +(b.category !== category));
+  const commonSuggestions: Suggestion[] = guide.map((g) => ({
+    value: g.common, detail: g.scientific, icon: FOLDER_ICON.get(g.category),
+  }));
+  const scientificSuggestions: Suggestion[] = guide.map((g) => ({
+    value: g.scientific, detail: g.common, icon: FOLDER_ICON.get(g.category),
+  }));
+  // Picking one name fills in the other, if it's still empty.
+  const pickSpecies = (common: string, scientific: string) => {
+    setCommonName((c) => c || common);
+    setScientificName((v) => v || scientific);
+  };
+
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const data = new FormData(e.currentTarget);
     const text = (name: string) => String(data.get(name) ?? '').trim();
     onSubmit({
       category,
-      commonName: text('commonName'),
-      scientificName: text('scientificName'),
+      commonName: commonName.trim(),
+      scientificName: scientificName.trim(),
       date: text('date'),
-      time: text('time'),
+      time: time ? `${time} ${ampm}` : '',
       quantity: text('quantity'),
       temperature: text('temperature'),
       habitat,
@@ -112,7 +150,7 @@ export function NewLogForm({ initialCategory = 'fireflies', onSubmit, onClose }:
       observations: text('observations'),
       photo,
       caption: text('caption'),
-      location: text('location'),
+      location: location.trim(),
       behavior: text('behavior'),
     });
   };
@@ -170,37 +208,68 @@ export function NewLogForm({ initialCategory = 'fireflies', onSubmit, onClose }:
                     Identification
                   </legend>
                   <div className={styles.idBox}>
-                    <TextField
-                      inputRef={firstFieldRef}
-                      id={`${id}-common`}
-                      name="commonName"
-                      label="Common name"
-                      placeholder="Type name here"
-                      required
-                    />
-                    <TextField
-                      id={`${id}-scientific`}
-                      name="scientificName"
-                      label="Scientific name"
-                      placeholder="Type name here"
-                    />
+                    <div className={styles.field}>
+                      <FieldLabel htmlFor={`${id}-common`}>Common name</FieldLabel>
+                      <SuggestInput
+                        inputRef={firstFieldRef}
+                        id={`${id}-common`}
+                        name="commonName"
+                        value={commonName}
+                        onChange={setCommonName}
+                        suggestions={commonSuggestions}
+                        onPick={(s) => pickSpecies(s.value, s.detail ?? '')}
+                        placeholder="Type name here"
+                        required
+                      />
+                    </div>
+                    <div className={styles.field}>
+                      <FieldLabel htmlFor={`${id}-scientific`}>Scientific name</FieldLabel>
+                      <SuggestInput
+                        id={`${id}-scientific`}
+                        name="scientificName"
+                        value={scientificName}
+                        onChange={setScientificName}
+                        suggestions={scientificSuggestions}
+                        onPick={(s) => pickSpecies(s.detail ?? '', s.value)}
+                        placeholder="Type name here"
+                        italic
+                      />
+                    </div>
                     <div className={styles.row}>
-                      <TextField
-                        id={`${id}-date`}
-                        name="date"
-                        label="Date observed"
-                        placeholder="00/00/00"
-                        inputMode="numeric"
-                        width={214}
-                      />
-                      <TextField
-                        id={`${id}-time`}
-                        name="time"
-                        label="Time observed"
-                        placeholder="00:00"
-                        inputMode="numeric"
-                        width={214}
-                      />
+                      <div className={styles.field} style={{ width: 214 }}>
+                        <FieldLabel htmlFor={`${id}-date`}>Date observed</FieldLabel>
+                        <DateField id={`${id}-date`} name="date" placeholder="00/00/00" />
+                      </div>
+                      {/* Time: digits only (the colon is added for you), then AM/PM (Figma 898:8537). */}
+                      <div className={styles.timeRow}>
+                        <div className={styles.field} style={{ width: 98 }}>
+                          <FieldLabel htmlFor={`${id}-time`}>Time observed</FieldLabel>
+                          <input
+                            id={`${id}-time`}
+                            name="time"
+                            className={styles.input}
+                            placeholder="00:00"
+                            inputMode="numeric"
+                            autoComplete="off"
+                            maxLength={5}
+                            value={time}
+                            onChange={(e) => setTime(formatTime(e.target.value))}
+                          />
+                        </div>
+                        <div className={styles.ampm}>
+                          <MenuSelect
+                            id={`${id}-ampm`}
+                            variant="short"
+                            aria-label="AM or PM"
+                            options={[
+                              { value: 'AM', label: 'AM' },
+                              { value: 'PM', label: 'PM' },
+                            ]}
+                            value={ampm}
+                            onChange={(v) => setAmpm(v as 'AM' | 'PM')}
+                          />
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </fieldset>
@@ -279,20 +348,38 @@ export function NewLogForm({ initialCategory = 'fireflies', onSubmit, onClose }:
                   </div>
 
                   <div className={styles.locationGroup}>
-                    <div className={`${styles.dropArea} ${styles.mapArea}`}>
+                    <div className={`${styles.dropArea} ${styles.mapArea}`} data-located={place ? '' : undefined}>
                       <span className={styles.mapImage} aria-hidden="true">
-                        <img src={mapImage} alt="" />
+                        {/* A known place slides the map to centre it, under a dot. */}
+                        <img
+                          src={mapImage}
+                          alt=""
+                          style={
+                            place
+                              ? {
+                                  left: `${(0.5 - place.x * MAP_SCALE.w) * 100}%`,
+                                  top: `${(0.5 - place.y * MAP_SCALE.h) * 100}%`,
+                                }
+                              : undefined
+                          }
+                        />
                       </span>
+                      {place && (
+                        <img className={styles.locationDot} src={mapMarker} alt="" width={45} height={45} />
+                      )}
                       {addingLocation ? (
                         <>
                           <label className={styles.srOnly} htmlFor={`${id}-location`}>
                             Location
                           </label>
-                          <input
-                            ref={locationRef}
+                          <SuggestInput
+                            inputRef={locationRef}
                             id={`${id}-location`}
                             name="location"
-                            className={`${styles.input} ${styles.locationInput}`}
+                            className={styles.locationInput}
+                            value={location}
+                            onChange={setLocation}
+                            suggestions={PLACE_SUGGESTIONS}
                             placeholder="City, State"
                           />
                         </>

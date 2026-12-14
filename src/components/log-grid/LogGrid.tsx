@@ -1,6 +1,7 @@
 import type { CSSProperties, KeyboardEvent } from 'react';
 import { CATEGORIES } from '../../data/categories';
 import { logsByCategory, type LogEntry } from '../../data/logs';
+import { useEntriesVersion } from '../../data/entryStore';
 import { LogPage } from '../log-page/LogPage';
 import styles from './LogGrid.module.css';
 
@@ -11,15 +12,16 @@ interface LogGridProps {
 /** React 18 has no typed `inert` prop; this keeps the miniature page out of the tab order. */
 const INERT = { inert: "" } as object;
 
-const ENTRIES = CATEGORIES.flatMap((category) =>
-  logsByCategory(category.id).map((log) => ({ log, category })),
-);
+const allEntries = () =>
+  CATEGORIES.flatMap((category) => logsByCategory(category.id).map((log) => ({ log, category })));
 
 /**
  * Grid view ("Grid view 1"): every log page at a glance, folder by folder.
  * Clicking a page opens it in the page modal ("Grid view 2").
  */
 export function LogGrid({ onOpenLog }: LogGridProps) {
+  useEntriesVersion();
+  const ENTRIES = allEntries();
   const handleKey = (log: LogEntry) => (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
