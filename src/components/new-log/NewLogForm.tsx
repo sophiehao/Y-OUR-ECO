@@ -31,32 +31,32 @@ const BADGE_ICONS: Partial<Record<CategoryId, IconSpec>> = {
 };
 
 /** The folder menu: the nine folders with their small grey icons, then Custom. */
-const FOLDER_OPTIONS: MenuOption[] = FOLDER_MENU.map((f) =>
+export const FOLDER_OPTIONS: MenuOption[] = FOLDER_MENU.map((f) =>
   f.icon ? { value: f.id, label: f.label, icon: f.icon } : { value: f.id, label: f.label, swatch: true },
 );
 export type { FolderChoice };
 
-const FOLDER_ICON = new Map(FOLDER_MENU.map((f) => [f.id, f.icon]));
-const PLACE_SUGGESTIONS: Suggestion[] = PLACES.map((p) => ({ value: p.name }));
+export const FOLDER_ICON = new Map(FOLDER_MENU.map((f) => [f.id, f.icon]));
+export const PLACE_SUGGESTIONS: Suggestion[] = PLACES.map((p) => ({ value: p.name }));
 
 /** The map image's size inside the location box, as a share of the box (from the design). */
-const MAP_SCALE = { w: 2.3767, h: 1.6674 };
+export const MAP_SCALE = { w: 2.3767, h: 1.6674 };
 
 /** Keep only digits (up to four) and put the colon in: "930" → "9:30", "1245" → "12:45". */
-function formatTime(raw: string) {
+export function formatTime(raw: string) {
   const d = raw.replace(/\D/g, '').slice(0, 4);
   return d.length <= 2 ? d : `${d.slice(0, d.length - 2)}:${d.slice(-2)}`;
 }
 
 /** Temperature: digits only, with an optional minus sign in front ("-5"). */
-function formatTemperature(raw: string) {
+export function formatTemperature(raw: string) {
   const negative = raw.trim().startsWith('-');
   const d = raw.replace(/\D/g, '').slice(0, 3);
   return negative ? `-${d}` : d;
 }
 
-const HABITATS = ['Grassland', 'Forest', 'Wetland', 'Shoreline', 'Desert', 'Mountain', 'Urban', 'Garden'];
-const WEATHER = ['Sunny', 'Partly cloudy', 'Cloudy', 'Rainy', 'Foggy', 'Windy', 'Snowy'];
+export const HABITATS = ['Grassland', 'Forest', 'Wetland', 'Shoreline', 'Desert', 'Mountain', 'Urban', 'Garden'];
+export const WEATHER = ['Sunny', 'Partly cloudy', 'Cloudy', 'Rainy', 'Foggy', 'Windy', 'Snowy'];
 
 export interface NewLogDraft {
   category: FolderChoice;
@@ -375,7 +375,7 @@ export function NewLogForm({ initialCategory = 'fireflies', onSubmit, onClose }:
                       id={`${id}-caption`}
                       name="caption"
                       label="Add caption (optional)"
-                      placeholder="Month/day/year"
+                      placeholder="Insert text here"
                       gap={6}
                     />
                   </div>

@@ -15,7 +15,7 @@ import { nowStamp, readPhoto } from '../../data/entryStore';
  * shown over the garden when Home opens (placement: Figma "Home - Pop ups" 934:30538).
  */
 
-const REFLECTION_TAGS = [
+export const REFLECTION_TAGS = [
   'American Robin',
   'Blue Jay',
   'Pennsylvania Firefly',
@@ -37,8 +37,8 @@ const NEWS = {
 const CARD_COUNT = 3;
 const CARD_NAMES = ['Memory', 'Reflection', 'News'];
 
-const MEMORY_PROMPT = 'Did tonight remind you of someone or a memory you miss?';
-const REFLECTION_PROMPT = 'Did you notice any new visitors since last week?';
+export const MEMORY_PROMPT = 'Did tonight remind you of someone or a memory you miss?';
+export const REFLECTION_PROMPT = 'Did you notice any new visitors since last week?';
 
 interface NudgesProps {
   onClose: () => void;
@@ -62,9 +62,8 @@ export function Nudges({ onClose, onViewReflection, onReadNews }: NudgesProps) {
   const cardRef = useRef<HTMLElement>(null);
   const titleId = useId();
 
-  // What you write here is saved as a memory / reflection (one each per
-  // greeting), when you move to another card, close the cards or press
-  // "View reflections". Saving again updates the same entry.
+  // "Submit" saves what you wrote as a memory / reflection (one each per
+  // greeting). Changing it and submitting again updates the same entry.
   const saved = useRef({
     stamp: nowStamp(),
     memoryId: `added-memory-${Date.now()}`,
@@ -72,6 +71,14 @@ export function Nudges({ onClose, onViewReflection, onReadNews }: NudgesProps) {
   });
   const answers = useRef({ memoryText, memoryPhoto, reflectionPhoto, tags });
   answers.current = { memoryText, memoryPhoto, reflectionPhoto, tags };
+
+  // Which cards have been submitted, and whether they've changed since.
+  const [memoryDone, setMemoryDone] = useState(false);
+  const [reflectionDone, setReflectionDone] = useState(false);
+  const [reflectionSavedId, setReflectionSavedId] = useState<string | undefined>();
+  useEffect(() => setMemoryDone(false), [memoryText, memoryPhoto]);
+  useEffect(() => setReflectionDone(false), [tags, reflectionPhoto]);
+  const memoryReady = memoryText.trim() !== '' || memoryPhoto !== null;
 
   const saveMemoryAnswer = () => {
     const { memoryText: text, memoryPhoto: photo } = answers.current;
@@ -84,11 +91,8 @@ export function Nudges({ onClose, onViewReflection, onReadNews }: NudgesProps) {
       ...(photo ? { photo } : {}),
     });
   };
-  /** Returns the reflection's id when there was something to save. */
   const saveReflectionAnswer = () => {
     const { tags: visitors, reflectionPhoto: photo } = answers.current;
-    const added = visitors.slice(REFLECTION_TAGS.length);
-    if (!added.length && !photo) return undefined;
     saveReflection({
       id: saved.current.reflectionId,
       prompt: REFLECTION_PROMPT,
@@ -98,16 +102,14 @@ export function Nudges({ onClose, onViewReflection, onReadNews }: NudgesProps) {
     });
     return saved.current.reflectionId;
   };
-  const saveRef = useRef({ saveMemoryAnswer, saveReflectionAnswer });
-  saveRef.current = { saveMemoryAnswer, saveReflectionAnswer };
-  // Closing the cards (any way: ×, Escape, clicking a plant) saves both.
-  useEffect(
-    () => () => {
-      saveRef.current.saveMemoryAnswer();
-      saveRef.current.saveReflectionAnswer();
-    },
-    [],
-  );
+  const submitMemory = () => {
+    saveMemoryAnswer();
+    setMemoryDone(true);
+  };
+  const submitReflection = () => {
+    setReflectionSavedId(saveReflectionAnswer());
+    setReflectionDone(true);
+  };
 
   // Greet with focus on the card so keyboard users land in it.
   useEffect(() => {
@@ -126,8 +128,6 @@ export function Nudges({ onClose, onViewReflection, onReadNews }: NudgesProps) {
   const go = (i: number) => {
     const next = Math.max(0, Math.min(CARD_COUNT - 1, i));
     if (next === index) return;
-    if (index === 0) saveMemoryAnswer();
-    if (index === 1) saveReflectionAnswer();
     setDir(next > index ? 'next' : 'prev');
     setIndex(next);
   };
@@ -177,6 +177,12 @@ export function Nudges({ onClose, onViewReflection, onReadNews }: NudgesProps) {
                 onChange={(e) => setMemoryText(e.target.value)}
               />
               <PhotoButton photo={memoryPhoto} onPhoto={setMemoryPhoto} />
+              <SubmitButton
+                className={styles.submitMemory}
+                done={memoryDone}
+                disabled={!memoryReady}
+                onSubmit={submitMemory}
+              />
             </section>
           )}
 
@@ -208,16 +214,16 @@ export function Nudges({ onClose, onViewReflection, onReadNews }: NudgesProps) {
                   onPhoto={setReflectionPhoto}
                 />
               </div>
-              <button
-                type="button"
-                className={styles.primary}
-                onClick={() => {
-                  saveMemoryAnswer();
-                  onViewReflection(saveReflectionAnswer());
-                }}
-              >
-                View reflections
-              </button>
+              <div className={styles.reflectionActions}>
+                <SubmitButton done={reflectionDone} onSubmit={submitReflection} />
+                <button
+                  type="button"
+                  className={styles.secondary}
+                  onClick={() => onViewReflection(reflectionSavedId)}
+                >
+                  View reflections
+                </button>
+              </div>
             </section>
           )}
 
@@ -285,7 +291,32 @@ export function Nudges({ onClose, onViewReflection, onReadNews }: NudgesProps) {
   );
 }
 
-/** A dark "Upload photo" button on its own; once a photo is picked, a
+/** The dark full-width "Submit"; reads "Submitted" until the answer changes. */
+function SubmitButton({
+  className = '',
+  done,
+  disabled = false,
+  onSubmit,
+}: {
+  className?: string;
+  done: boolean;
+  disabled?: boolean;
+  onSubmit: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      className={`${styles.primary} ${styles.submit} ${className}`}
+      disabled={done || disabled}
+      data-done={done || undefined}
+      onClick={onSubmit}
+    >
+      <span aria-live="polite">{done ? 'Submitted' : 'Submit'}</span>
+    </button>
+  );
+}
+
+/** A light "Upload photo" button on its own; once a photo is picked, a
  *  small thumbnail takes the plus icon's place. */
 function PhotoButton({
   photo,
@@ -304,13 +335,13 @@ function PhotoButton({
     <>
       <button
         type="button"
-        className={`${styles.primary} ${styles.uploadButton}`}
+        className={`${styles.secondary} ${styles.uploadButton}`}
         onClick={() => inputRef.current?.click()}
       >
         {photo ? (
           <img className={styles.thumb} src={photo} alt="Your uploaded photo" width={20} height={20} />
         ) : (
-          <img src={plusLight} alt="" width={20} height={20} />
+          <img src={plusDark} alt="" width={20} height={20} />
         )}
         {photo ? 'Change photo' : 'Upload photo'}
       </button>

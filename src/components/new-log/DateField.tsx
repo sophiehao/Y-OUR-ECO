@@ -28,15 +28,17 @@ interface DateFieldProps {
   id: string;
   name: string;
   placeholder: string;
+  /** Starting text, e.g. when editing a saved log. */
+  defaultValue?: string;
 }
 
 /**
  * "Date observed": type a date, or pick one from the calendar that opens under
  * the box (Figma 1026:6213). The chosen day has a grey block; today has a dot.
  */
-export function DateField({ inputRef, id, name, placeholder }: DateFieldProps) {
+export function DateField({ inputRef, id, name, placeholder, defaultValue = '' }: DateFieldProps) {
   const rootRef = useRef<HTMLDivElement>(null);
-  const [value, setValue] = useState('');
+  const [value, setValue] = useState(defaultValue);
   const [open, setOpen] = useState(false);
   const today = new Date();
   const selected = parse(value);

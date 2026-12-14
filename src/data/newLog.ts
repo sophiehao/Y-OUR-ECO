@@ -15,7 +15,7 @@ const FRAME = { w: 320, h: 239 };
 const PIN = 45;
 
 /** A map frame centred on the place, with the marker on it. */
-function mapFor(location: string): MapView {
+export function mapFor(location: string): MapView {
   const place = findPlace(location) ?? { x: 0.78, y: 0.39 }; // unknown places: the default (Pittsburgh) view
   const w = FRAME.w * CROP_W;
   const h = FRAME.h * CROP_H;
@@ -33,7 +33,7 @@ function mapFor(location: string): MapView {
 }
 
 /** "12/18/26" → "12/18/2026" (the sample logs' format); today if blank or unreadable. */
-function fullDate(text: string) {
+export function fullDate(text: string) {
   const m = text.trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})$/);
   if (!m) {
     const d = new Date();

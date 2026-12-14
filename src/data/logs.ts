@@ -481,8 +481,26 @@ export const LOGS: LogEntry[] = [
  * added to LOGS, so the binder, garden, sidebar, profile and map include them. */
 
 const STORAGE_KEY = 'yourEco.addedLogs';
-/** How many sample logs there are; anything after them was added by you. */
-export const SAMPLE_LOG_COUNT = LOGS.length;
+/** Changes you've made to sample logs (by id), and sample logs you've deleted. */
+const EDITS_KEY = 'yourEco.logEdits';
+const DELETED_KEY = 'yourEco.deletedLogs';
+const sampleEdits: Record<string, Partial<LogEntry>> = (() => {
+  try {
+    return JSON.parse(localStorage.getItem(EDITS_KEY) ?? '{}');
+  } catch {
+    return {};
+  }
+})();
+const deletedSamples = new Set(loadSaved<string>(DELETED_KEY));
+for (let i = LOGS.length - 1; i >= 0; i--) {
+  const log = LOGS[i];
+  if (deletedSamples.has(log.id)) LOGS.splice(i, 1);
+  else if (sampleEdits[log.id]) Object.assign(log, sampleEdits[log.id]);
+}
+
+/** How many sample logs there are (minus any you deleted); anything after
+ *  them in LOGS was added by you. */
+export let SAMPLE_LOG_COUNT = LOGS.length;
 LOGS.push(...loadSaved<LogEntry>(STORAGE_KEY));
 
 /** Logs you've added (oldest first). */
@@ -492,6 +510,39 @@ export const addedLogs = () => LOGS.slice(SAMPLE_LOG_COUNT);
 export function addLog(log: LogEntry) {
   LOGS.push(log);
   save(STORAGE_KEY, addedLogs());
+  entriesChanged();
+}
+
+/** Change a log's fields (the page you're on) and save it. */
+export function updateLog(id: string, patch: Partial<LogEntry>) {
+  const i = LOGS.findIndex((l) => l.id === id);
+  if (i < 0) return;
+  Object.assign(LOGS[i], patch);
+  if (i < SAMPLE_LOG_COUNT) {
+    sampleEdits[id] = { ...sampleEdits[id], ...patch };
+    try {
+      localStorage.setItem(EDITS_KEY, JSON.stringify(sampleEdits));
+    } catch {
+      /* kept until reload */
+    }
+  } else {
+    save(STORAGE_KEY, addedLogs());
+  }
+  entriesChanged();
+}
+
+/** Remove a log everywhere (binder, garden, sidebar, profile, map). */
+export function deleteLog(id: string) {
+  const i = LOGS.findIndex((l) => l.id === id);
+  if (i < 0) return;
+  LOGS.splice(i, 1);
+  if (i < SAMPLE_LOG_COUNT) {
+    SAMPLE_LOG_COUNT--;
+    deletedSamples.add(id);
+    save(DELETED_KEY, [...deletedSamples]);
+  } else {
+    save(STORAGE_KEY, addedLogs());
+  }
   entriesChanged();
 }
 

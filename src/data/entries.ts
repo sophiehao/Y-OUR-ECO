@@ -130,10 +130,11 @@ export function plantCounts() {
   const a = addedCounts();
   return { log: BASE_PLANTS.log + a.log, memory: BASE_PLANTS.memory + a.memory, reflection: BASE_PLANTS.reflection + a.reflection };
 }
-/** Which plant shows entry i of a kind (its first plant, for sample entries). */
+/** Which plant shows entry i of a kind (its first plant, for sample entries).
+ *  There can be more sample entries than sample plants; those share a plant. */
 function plantForEntry(kind: GardenEntry['kind'], i: number) {
   const { sample } = kindLists(kind);
-  return i < sample ? i : BASE_PLANTS[kind] + (i - sample);
+  return i < sample ? i % BASE_PLANTS[kind] : BASE_PLANTS[kind] + (i - sample);
 }
 
 export type GardenEntry =
@@ -145,7 +146,7 @@ export type GardenEntry =
 export function entryForPlant(kind: GardenEntry['kind'], ordinal: number): GardenEntry {
   const { all, sample } = kindLists(kind);
   // Plants past the sample garden belong to the entries you added, in order.
-  const i = ordinal >= BASE_PLANTS[kind] ? sample + (ordinal - BASE_PLANTS[kind]) : ordinal % sample;
+  const i = ordinal >= BASE_PLANTS[kind] ? sample + (ordinal - BASE_PLANTS[kind]) : sample ? ordinal % sample : 0;
   return { kind, entry: all[Math.min(i, all.length - 1)] } as GardenEntry;
 }
 

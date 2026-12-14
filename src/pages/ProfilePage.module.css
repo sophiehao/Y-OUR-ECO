@@ -236,6 +236,14 @@
 .edit img {
   display: block;
 }
+/* Edit, with "Mobile view" under it, lined up on the right. */
+.headerActions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-end;
+}
+
 /* Save + Cancel take the Edit button's spot, lined up on its right edge
    (they spill leftward, clear of the paperclip). */
 .editActions {
@@ -263,6 +271,11 @@
   left: 79px;
   top: 220px;
   animation: rise 600ms var(--ease-out) 260ms backwards;
+}
+
+/* On Profile the card is the darker #2F2F2F (Figma 1032:8479); Logging keeps its grey. */
+.activityCard {
+  background: var(--color-neutral-black);
 }
 
 @keyframes rise {
@@ -299,4 +312,39 @@
   .edit {
     transition: none;
   }
+}
+
+.headerActions .edit {
+  white-space: nowrap;
+}
+
+/* "Mobile view": outside the paper, under the nav's cards button (same spot
+   and style as Home's "Log new sighting"). */
+.mobileSwitch {
+  position: absolute;
+  right: 31px;
+  top: 81px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 24px 8px 16px;
+  border: 1px solid var(--color-neutral-black);
+  background: var(--color-neutral-black);
+  color: var(--color-bg-light);
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.5;
+  letter-spacing: -0.154px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-lift) var(--ease-out),
+    scale var(--dur-lift) var(--ease-out);
+}
+.mobileSwitch:hover {
+  background: var(--color-neutral-dark);
+}
+.mobileSwitch:active {
+  scale: 0.97;
 }

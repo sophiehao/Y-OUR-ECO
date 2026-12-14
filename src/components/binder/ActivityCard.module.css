@@ -158,3 +158,52 @@
   top: 0;
   pointer-events: none;
 }
+
+/* ---- Phone (Figma 1051:9589): 370 × 423, the table centred, 312 wide ---- */
+.card[data-size='mobile'] {
+  width: 100%;
+  height: 423px;
+  background: var(--color-neutral-black);
+}
+.card[data-size='mobile'] .inner {
+  left: 50%;
+  top: calc(50% - 10.5px);
+  gap: 24px;
+  width: 312px;
+  transform: translate(-50%, -50%);
+}
+.card[data-size='mobile'] .title {
+  font-size: 24px;
+  letter-spacing: -0.264px;
+}
+.card[data-size='mobile'] .table {
+  height: 298px;
+}
+.card[data-size='mobile'] .headRow {
+  top: -0.77px;
+  width: 312px;
+}
+.card[data-size='mobile'] .headCells {
+  left: 19.74px;
+  top: 12.23px;
+  width: 209px;
+}
+.card[data-size='mobile'] .groupOne {
+  left: 25.74px;
+  top: 65.35px;
+  width: 235px;
+}
+.card[data-size='mobile'] .groupTwo {
+  left: 25.74px;
+  top: 157.35px;
+  width: 200px;
+}
+.card[data-size='mobile'] .startedRow {
+  left: 26.74px;
+  top: 253.35px;
+  width: 239px;
+}
+.card[data-size='mobile'] .ruleColumn {
+  left: 178px;
+  top: 86px;
+}

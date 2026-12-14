@@ -5,6 +5,8 @@ import { readPhoto } from '../data/entryStore';
 import cameraIcon from '../assets/icons/camera.svg';
 import avatarPlaceholder from '../assets/icons/avatar-placeholder.svg';
 import penIcon from '../assets/icons/pen.svg';
+import phoneIcon from '../assets/icons/device-mobile-light-16.svg';
+import { setViewMode } from '../data/viewMode';
 import paperclip from '../assets/ui/paperclip-long.svg';
 import backgroundImage from '../assets/ui/profile-background.png';
 import styles from './ProfilePage.module.css';
@@ -51,6 +53,13 @@ export function ProfilePage() {
       <div className={styles.backdrop} aria-hidden="true">
         <img src={backgroundImage} alt="" />
       </div>
+
+      {/* Not in the Figma frame: switches the whole app to the phone layout.
+          Sits under the nav's cards button, like Home's "Log new sighting". */}
+      <button type="button" className={styles.mobileSwitch} onClick={() => setViewMode('mobile')}>
+        <img src={phoneIcon} alt="" width={16} height={16} />
+        Mobile view
+      </button>
 
       <div className={styles.stack}>
         <span className={styles.backSheet} aria-hidden="true" />
@@ -106,15 +115,17 @@ export function ProfilePage() {
                 </button>
               </div>
             ) : (
-              <button type="button" className={styles.edit} onClick={startEditing}>
-                <img src={penIcon} alt="" width={16} height={16} />
-                Edit
-              </button>
+              <div className={styles.headerActions}>
+                <button type="button" className={styles.edit} onClick={startEditing}>
+                  <img src={penIcon} alt="" width={16} height={16} />
+                  Edit
+                </button>
+              </div>
             )}
           </header>
 
           <div className={styles.activity}>
-            <ActivitySheet />
+            <ActivitySheet className={styles.activityCard} />
           </div>
 
           <img className={styles.paperclip} src={paperclip} alt="" width={23} height={111} />

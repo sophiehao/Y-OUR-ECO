@@ -109,7 +109,7 @@ export function GardenSidebar({ open, onToggle, onClose, selected, onFind, onVie
         <div ref={listRef} className={styles.list}>
           {rows.map((r) => (
             <EntryPreview
-              key={`${r.plant.kind}-${r.plant.ordinal}`}
+              key={`${r.item.kind}-${r.item.entry.id}`}
               item={r.item}
               active={selected?.kind === r.plant.kind && selected.ordinal === r.plant.ordinal}
               onFind={() => onFind(r.plant)}

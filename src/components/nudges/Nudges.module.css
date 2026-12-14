@@ -228,7 +228,7 @@
 .memory {
   align-items: flex-start;
   width: 539px;
-  padding: 40px 33px 42px;
+  padding: 40px 33px 48px;
   background: var(--paper-card);
 }
 /* The close button sits in the corner, 24px down and 25px in. */
@@ -260,11 +260,15 @@
 .answer::placeholder {
   color: var(--color-placeholder);
 }
-/* "Upload photo" sits centred under the answer box, 36px below it. */
+/* "Upload photo" sits centred 24px under the answer box, "Submit" 36px below that (Figma 934:29856). */
 .uploadButton {
   align-self: center;
+  margin-top: 24px;
+}
+.submitMemory {
+  align-self: center;
+  width: 299px;
   margin-top: 36px;
-  color: var(--color-bg-light);
 }
 .thumb {
   border-radius: 2px;
@@ -275,7 +279,7 @@
 .reflection {
   gap: 32px;
   width: 533px;
-  padding: 30px 30px 35px; /* the frame is 547px tall, which leaves 35px under the button */
+  padding: 30px;
   background: var(--paper-card);
 }
 /* Visitor chips: filled, with a light border and body-size type. */
@@ -332,8 +336,26 @@
 .uploadReflection {
   padding: 70px 120px;
 }
-.reflection > .primary {
+/* "Submit" over "View reflections", both full width, 12px apart (Figma 934:29871). */
+.reflectionActions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.reflectionActions > * {
   width: 100%;
+}
+/* Submit has even padding, unlike the icon buttons. */
+.submit {
+  padding: 8px 16px;
+  color: var(--color-bg-light);
+}
+.submit:disabled {
+  cursor: default;
+  opacity: 0.4;
+}
+.submit[data-done] {
+  opacity: 0.7;
 }
 
 /* ---- News (Nudge 6): 555px wide, 488px content ---- */

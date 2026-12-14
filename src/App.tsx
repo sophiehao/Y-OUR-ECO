@@ -10,6 +10,8 @@ import { DataPage } from './pages/DataPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { Nudges } from './components/nudges/Nudges';
 import { REFLECTIONS } from './data/entries';
+import { MobileApp } from './mobile/MobileApp';
+import { useViewMode } from './data/viewMode';
 import styles from './App.module.css';
 import backgroundImage from './assets/ui/background.png';
 
@@ -17,8 +19,13 @@ import backgroundImage from './assets/ui/background.png';
 const VISITORS_REFLECTION_ID =
   REFLECTIONS.find((r) => r.prompt.startsWith('Did you notice any new visitors'))?.id ?? REFLECTIONS[0].id;
 
-/** Shared shell: background and navigation, plus the selected section's page. */
+/** The desktop site, or the phone layout when it's switched on from Profile. */
 export function App() {
+  return useViewMode() === 'mobile' ? <MobileApp /> : <DesktopApp />;
+}
+
+/** Shared shell: background and navigation, plus the selected section's page. */
+function DesktopApp() {
   const [section, selectSection] = useNavSection();
   // Greeting cards: shown when the app opens on Home, and from the cards button on any page.
   const [nudgesOpen, setNudgesOpen] = useState(() => section === 'home');

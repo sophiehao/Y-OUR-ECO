@@ -9,6 +9,8 @@
   --color-neutral-medium: #988f87;
   --color-neutral-dark: #2a1f14;
   --color-neutral-black: #2f2f2f;
+  --color-neutral-deep: #48433e; /* Figma: text on the light mobile buttons */
+  --color-mobile-surround: #2a2420; /* dark brown around the mobile view */
   --color-neutral-white: #ffffff;
   --color-black: #000000;
   --color-placeholder: #aaaaaa;

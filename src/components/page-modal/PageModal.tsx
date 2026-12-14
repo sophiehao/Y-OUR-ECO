@@ -9,10 +9,14 @@ interface PageModalProps {
   log: LogEntry;
   category: Category;
   onClose: () => void;
+  /** Save edits made on the page. */
+  onSave?: (patch: Partial<LogEntry>) => void;
+  /** Delete this log (then the page closes). */
+  onDelete?: () => void;
 }
 
 /** A single log page shown on its own. Closes on outside click, × or Escape. */
-export function PageModal({ log, category, onClose }: PageModalProps) {
+export function PageModal({ log, category, onClose, onSave, onDelete }: PageModalProps) {
   const closeRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
 
@@ -26,7 +30,7 @@ export function PageModal({ log, category, onClose }: PageModalProps) {
       }
       // Keep keyboard focus inside the dialog.
       if (e.key === 'Tab' && dialogRef.current) {
-        const focusable = dialogRef.current.querySelectorAll<HTMLElement>('button, [tabindex="0"]');
+        const focusable = dialogRef.current.querySelectorAll<HTMLElement>('button, input, textarea, [tabindex="0"]');
         const first = focusable[0];
         const last = focusable[focusable.length - 1];
         if (e.shiftKey && document.activeElement === first) {
@@ -56,7 +60,7 @@ export function PageModal({ log, category, onClose }: PageModalProps) {
         aria-modal="true"
         aria-label={`${log.commonName} log`}
       >
-        <LogPage log={log} category={category} headingLevel="h2" />
+        <LogPage log={log} category={category} headingLevel="h2" onSave={onSave} onDelete={onDelete} />
         <button ref={closeRef} type="button" className={styles.close} onClick={onClose} aria-label="Close">
           <img src={closeIcon} alt="" width={16} height={16} />
         </button>

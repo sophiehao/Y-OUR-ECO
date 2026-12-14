@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { CATEGORIES } from '../data/categories';
-import { LOGS, type LogEntry } from '../data/logs';
+import { deleteLog, LOGS, updateLog, type LogEntry } from '../data/logs';
 import { Binder } from '../components/binder/Binder';
 import { PageModal } from '../components/page-modal/PageModal';
 import { LogGrid } from '../components/log-grid/LogGrid';
@@ -136,6 +136,11 @@ export function LoggingPage() {
           log={openLog}
           category={CATEGORIES.find((c) => c.id === openLog.category)!}
           onClose={handleClose}
+          onSave={(patch) => updateLog(openLog.id, patch)}
+          onDelete={() => {
+            deleteLog(openLog.id);
+            handleClose();
+          }}
         />
       )}
     </>

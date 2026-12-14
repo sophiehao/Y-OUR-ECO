@@ -1,0 +1,728 @@
+/*
+ * The phone layout (Figma "Home" 728:4103 and its flows), on a 402px-wide column.
+ * On a computer screen the column sits in the middle of the page.
+ */
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.screen {
+  position: fixed;
+  inset: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  /* Dark around the phone column, so its edges read on a wide screen. */
+  background: var(--color-mobile-surround);
+  color: var(--color-neutral-black);
+  font-family: var(--font-body);
+  letter-spacing: var(--tracking-body);
+}
+.phone {
+  position: relative;
+  width: min(402px, 100%);
+  min-height: 100%;
+  margin: 0 auto;
+  background: var(--color-bg-light);
+  box-shadow: 0 0 48px rgba(0, 0, 0, 0.35);
+}
+
+/* ---------------- Home ---------------- */
+
+.home {
+  position: relative;
+  min-height: 100vh;
+}
+.header {
+  position: absolute;
+  left: 24px;
+  right: 12px;
+  top: 36px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+.wordmark {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 15px;
+  line-height: 1.5;
+  letter-spacing: -0.165px;
+}
+/* The computer icon in a small glass tile, like the desktop cards button. */
+.desktopButton {
+  display: flex;
+  padding: 6px;
+  border: 1px solid var(--color-neutral-white);
+  border-radius: 4px;
+  background: linear-gradient(180deg, var(--color-glass) 40.081%, rgba(255, 255, 255, 0.3) 252.63%);
+  cursor: pointer;
+  transition: scale 160ms var(--ease-out);
+}
+.desktopButton:hover {
+  scale: 1.06;
+}
+.desktopButton:focus-visible {
+  outline: 2px solid var(--color-neutral-black);
+  outline-offset: 2px;
+}
+
+/* "Log added!" drops in at the top for a moment (Figma 1051:9758). */
+.toast {
+  position: absolute;
+  left: 50%;
+  top: 33px;
+  z-index: 5;
+  margin: 0;
+  padding: 11px 35px; /* 12 / 36 less the border */
+  border: 1px solid var(--color-neutral-medium);
+  background: var(--color-bg-light);
+  color: var(--color-black);
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 1.5;
+  white-space: nowrap;
+  translate: -50% 0;
+  animation: toast 2600ms var(--ease-out) both;
+}
+@keyframes toast {
+  0% {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+  10%,
+  85% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+.homeContent {
+  display: flex;
+  flex-direction: column;
+  gap: 54px;
+  width: calc(100% - 32px);
+  max-width: 370px;
+  margin: 0 auto;
+  padding: 150px 0 48px;
+}
+.homeButtons {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.logButton,
+.promptButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  padding: 11px 24px 11px 16px;
+  font-size: 14px;
+  line-height: 1.5;
+  letter-spacing: -0.154px;
+  cursor: pointer;
+  transition:
+    background-color 160ms var(--ease-out),
+    scale 120ms var(--ease-out);
+}
+.logButton {
+  height: 39px;
+  border: 1px solid var(--color-neutral-black);
+  background: var(--color-neutral-black);
+  color: var(--color-bg-light);
+}
+.promptButton {
+  border: 1px solid var(--color-neutral-medium);
+  background: var(--color-bg-light);
+  color: var(--color-neutral-deep);
+}
+.promptButton:hover {
+  background: var(--color-neutral-lightest);
+}
+.logButton:active,
+.promptButton:active {
+  scale: 0.98;
+}
+.logButton:focus-visible,
+.promptButton:focus-visible {
+  outline: 2px solid var(--color-neutral-black);
+  outline-offset: 2px;
+}
+
+/* ---------------- Memory / reflection card ---------------- */
+
+.sheetBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+}
+/* A glass card in the middle of the screen (Figma 1051:10141). */
+.sheet {
+  position: fixed;
+  left: 50%;
+  top: calc(50% - 30px);
+  z-index: 11;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  width: min(370px, calc(100vw - 32px));
+  padding: 14px 16px;
+  overflow: clip;
+  border: 1px solid var(--color-neutral-white);
+  border-radius: 12px;
+  background: linear-gradient(180deg, var(--color-glass) 73.264%, rgba(255, 255, 255, 0.3) 114.6%);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+  translate: -50% -50%;
+  outline: none;
+  animation: sheet-in 420ms var(--ease-out) both;
+}
+.sheet:focus,
+.sheet:focus-visible {
+  outline: none;
+}
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+.sheetClose {
+  display: flex;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.sheetBody {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+}
+.sheetTop {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  align-items: flex-start;
+}
+.sheetTag {
+  padding: 3px 11px;
+  border: 1px solid var(--color-neutral-medium);
+  border-radius: 2px;
+  color: var(--color-neutral-medium);
+  font-size: 8px;
+  line-height: 1.5;
+  letter-spacing: -0.088px;
+}
+.sheetTitle {
+  margin: 0;
+  color: var(--color-neutral-black);
+  font-family: var(--font-heading);
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.2px;
+}
+.sheetFields {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.sheetFields[data-kind='memory'] {
+  gap: 16px;
+}
+.sheetAnswer {
+  width: 100%;
+  height: 94px;
+  padding: 11px 15px;
+  border: 1px solid var(--color-field-border);
+  border-radius: 4px;
+  background: var(--color-field);
+  color: var(--color-neutral-black);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.5;
+  letter-spacing: -0.154px;
+  resize: none;
+}
+.sheetAnswer::placeholder {
+  color: var(--color-placeholder);
+}
+.sheetAnswer:focus-visible {
+  outline: none;
+  border-color: var(--color-neutral-medium);
+}
+.sheetActions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: center;
+}
+.sheetFields[data-kind='memory'] .sheetActions {
+  gap: 16px;
+}
+.addPhoto {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 23px 7px 15px;
+  border: 1px solid var(--color-neutral-medium);
+  background: var(--color-bg-light);
+  color: var(--color-neutral-black);
+  font-size: 12px;
+  line-height: 1.5;
+  letter-spacing: -0.132px;
+  cursor: pointer;
+}
+.addPhoto:hover {
+  background: var(--color-neutral-lightest);
+}
+.addPhotoThumb {
+  border-radius: 2px;
+  object-fit: cover;
+}
+.sheetSubmit {
+  width: 100%;
+  padding: 7px 15px;
+  border: 1px solid var(--color-neutral-black);
+  background: var(--color-neutral-black);
+  color: var(--color-bg-light);
+  font-size: 12px;
+  line-height: 1.5;
+  letter-spacing: -0.132px;
+  cursor: pointer;
+}
+.sheetSubmit:disabled {
+  cursor: default;
+  opacity: 0.4;
+}
+
+/* Visitor chips: two rows, 4px apart side to side, 8px between rows. */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.chip,
+.addChip {
+  display: flex;
+  align-items: center;
+  padding: 3px 11px;
+  border-radius: 2px;
+  font-size: 12px;
+  line-height: 1.5;
+  letter-spacing: -0.132px;
+  white-space: nowrap;
+}
+.chip {
+  border: 1px solid var(--color-neutral-light);
+  background: var(--color-neutral-lightest);
+  color: var(--color-black);
+}
+.addChip {
+  gap: 8px;
+  border: 1px solid var(--color-neutral-medium);
+  background: transparent;
+  color: var(--color-neutral-black);
+  font-family: inherit;
+  cursor: pointer;
+}
+.addChipInput {
+  width: 120px;
+  outline: none;
+}
+
+/* ---------------- Camera ---------------- */
+
+.camera {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  z-index: 50;
+  width: min(402px, 100vw);
+  overflow: hidden;
+  background: var(--color-bg-light);
+  translate: -50% 0;
+  animation: fade-in 240ms var(--ease-out);
+}
+.cameraLive {
+  background: var(--color-black);
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+.video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.cameraError {
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  top: 40%;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  align-items: center;
+  color: var(--color-bg-light);
+  font-size: 14px;
+  line-height: 1.5;
+  text-align: center;
+}
+.cameraError p {
+  margin: 0;
+}
+/* The round shutter over Cancel, near the bottom (Figma 1051:9546). */
+.cameraControls {
+  position: absolute;
+  left: 50%;
+  bottom: 72px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  align-items: center;
+  width: 140px;
+  translate: -50% 0;
+}
+.shutter {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 67px;
+  height: 67px;
+  padding: 0;
+  border: 1px solid var(--color-neutral-white);
+  border-radius: 50%;
+  background: linear-gradient(179.69deg, var(--color-glass) 21.822%, rgba(255, 255, 255, 0.3) 136.1%);
+  cursor: pointer;
+  transition: scale 120ms var(--ease-out);
+}
+.shutter:active {
+  scale: 0.92;
+}
+.shutter:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+.glassButton,
+.lightButton {
+  width: 100%;
+  padding: 7px 15px;
+  border: 1px solid var(--color-neutral-white);
+  background: linear-gradient(180deg, var(--color-glass) 29.29%, rgba(255, 255, 255, 0.3) 184.62%);
+  color: var(--color-neutral-black);
+  font-size: 14px;
+  line-height: 1.5;
+  letter-spacing: -0.154px;
+  text-align: center;
+  cursor: pointer;
+}
+.lightButton {
+  width: auto;
+  padding: 7px 23px;
+}
+
+/* The picture you took, with Edit, Submit photo and Cancel (Figma 1051:9761). */
+.previewClose {
+  position: absolute;
+  right: 26px;
+  top: 49px;
+  display: flex;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.preview {
+  position: absolute;
+  left: 26px;
+  right: 26px;
+  top: 50%;
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+  align-items: center;
+  translate: 0 -50%;
+}
+.previewTop {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: flex-start;
+  width: 100%;
+}
+.editTag {
+  padding: 3px 11px;
+  border: 1px solid var(--color-neutral-medium);
+  background: var(--color-bg-light);
+  color: var(--color-neutral-medium);
+  font-size: 14px;
+  line-height: 1.5;
+  letter-spacing: -0.154px;
+  cursor: pointer;
+}
+.editTag:hover {
+  color: var(--color-neutral-black);
+}
+.previewPhoto {
+  display: block;
+  width: 100%;
+  max-height: calc(100vh - 290px);
+  aspect-ratio: 350 / 554;
+  object-fit: cover;
+}
+.previewButtons {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 140px;
+}
+.previewSubmit,
+.previewCancel {
+  width: 100%;
+  padding: 7px 15px;
+  font-size: 14px;
+  line-height: 1.5;
+  letter-spacing: -0.154px;
+  cursor: pointer;
+}
+.previewSubmit {
+  border: 1px solid var(--color-neutral-white);
+  background: var(--color-neutral-black);
+  color: var(--color-bg-light);
+}
+.previewCancel {
+  border: 1px solid var(--color-neutral-light);
+  background: var(--color-neutral-lightest);
+  color: var(--color-neutral-deep);
+}
+
+/* ---------------- New log (Figma 1049:9039) ---------------- */
+
+.logForm {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: calc(100% - 32px);
+  max-width: 370px;
+  margin: 0 auto;
+  padding: 54px 0 120px;
+}
+.logHeader {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.logBadge {
+  display: flex;
+  align-items: center; /* every folder's icon sits in the middle of the box */
+  justify-content: center;
+  width: 48px;
+  height: 47px;
+  padding: 0;
+  background: var(--color-neutral-black);
+}
+.logBadgeSwatch {
+  width: 12px;
+  height: 12px;
+  background: var(--color-neutral-light);
+}
+.logFolder {
+  width: 194px;
+  height: 45px;
+  margin-top: 1px;
+}
+.logClose {
+  display: flex;
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.logPhotoGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.photoBox {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 269px;
+  overflow: hidden;
+  border: 1px solid var(--color-neutral-light);
+  background: var(--color-neutral-lightest);
+}
+.photoBoxImage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: fade-in 300ms var(--ease-out);
+}
+.photoEdit {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+}
+.pillButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 7px 23px 7px 15px;
+  border: 1px solid var(--color-neutral-black);
+  background: var(--color-bg-light);
+  color: var(--color-neutral-black);
+  font-size: 14px;
+  line-height: 1.5;
+  letter-spacing: -0.154px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.pillButton:hover {
+  background: var(--color-neutral-lightest);
+}
+.fullWidth {
+  width: 100%;
+}
+
+/* After "Add location": a small map (a dot on known places) over the place field. */
+.locationGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.mapBox {
+  position: relative;
+  height: 160px;
+  overflow: hidden;
+  border: 1px solid var(--color-neutral-light);
+  background: var(--color-neutral-lightest);
+}
+.mapImage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  opacity: 0.4;
+}
+.mapImage img {
+  position: absolute;
+  left: -96.66%;
+  top: -33.27%;
+  width: 237.67%;
+  height: 166.74%;
+  max-width: none;
+  transition: left 500ms var(--ease-out), top 500ms var(--ease-out);
+}
+.mapDot {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  animation: fade-in 300ms var(--ease-out);
+}
+
+.logIdentification {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.logIdentification > legend {
+  float: left;
+  width: 100%;
+}
+.logConditions {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.logRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+}
+.logNotes {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.logArea {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Submit and Cancel float at the bottom of the screen (Figma 1049:9295). */
+.logActions {
+  position: sticky;
+  bottom: 24px;
+  z-index: 4;
+  display: flex;
+  gap: 20px;
+  justify-content: center;
+  margin-top: 8px;
+}
+.darkButton,
+.outlineButton {
+  width: 140px;
+  padding: 7px 15px;
+  border: 1px solid var(--color-neutral-black);
+  font-size: 14px;
+  line-height: 1.5;
+  letter-spacing: -0.154px;
+  cursor: pointer;
+}
+.darkButton {
+  background: var(--color-neutral-black);
+  color: var(--color-bg-light);
+}
+.darkButton:disabled {
+  opacity: 0.6;
+}
+.outlineButton {
+  background: var(--color-bg-light);
+  color: var(--color-neutral-black);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast,
+  .sheet,
+  .camera,
+  .photoBoxImage,
+  .mapDot {
+    animation: none;
+  }
+  .mapImage img {
+    transition: none;
+  }
+}
