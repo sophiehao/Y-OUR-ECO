@@ -48,6 +48,13 @@ function formatTime(raw: string) {
   return d.length <= 2 ? d : `${d.slice(0, d.length - 2)}:${d.slice(-2)}`;
 }
 
+/** Temperature: digits only, with an optional minus sign in front ("-5"). */
+function formatTemperature(raw: string) {
+  const negative = raw.trim().startsWith('-');
+  const d = raw.replace(/\D/g, '').slice(0, 3);
+  return negative ? `-${d}` : d;
+}
+
 const HABITATS = ['Grassland', 'Forest', 'Wetland', 'Shoreline', 'Desert', 'Mountain', 'Urban', 'Garden'];
 const WEATHER = ['Sunny', 'Partly cloudy', 'Cloudy', 'Rainy', 'Foggy', 'Windy', 'Snowy'];
 
@@ -93,6 +100,8 @@ export function NewLogForm({ initialCategory = 'fireflies', onSubmit, onClose }:
   const [location, setLocation] = useState('');
   const [time, setTime] = useState('');
   const [ampm, setAmpm] = useState<'AM' | 'PM'>('AM');
+  const [temperature, setTemperature] = useState('');
+  const [unit, setUnit] = useState<'F' | 'C'>('F');
   const place = findPlace(location);
   const locationRef = useRef<HTMLInputElement>(null);
 
@@ -144,7 +153,8 @@ export function NewLogForm({ initialCategory = 'fireflies', onSubmit, onClose }:
       date: text('date'),
       time: time ? `${time} ${ampm}` : '',
       quantity: text('quantity'),
-      temperature: text('temperature'),
+      // Saved like the sample logs: "68°F".
+      temperature: temperature && temperature !== '-' ? `${temperature}°${unit}` : '',
       habitat,
       weather,
       observations: text('observations'),
@@ -285,14 +295,37 @@ export function NewLogForm({ initialCategory = 'fireflies', onSubmit, onClose }:
                       inputMode="numeric"
                       width={114}
                     />
-                    <TextField
-                      id={`${id}-temperature`}
-                      name="temperature"
-                      label="Temperature (F/C)"
-                      icon={thermometerIcon}
-                      placeholder="0°"
-                      width={206}
-                    />
+                    {/* Temperature: numbers only, then °F/°C, like the time's AM/PM. */}
+                    <div className={styles.timeRow}>
+                      <div className={styles.field} style={{ width: 122 }}>
+                        <FieldLabel htmlFor={`${id}-temperature`} icon={thermometerIcon}>
+                          Temperature
+                        </FieldLabel>
+                        <input
+                          id={`${id}-temperature`}
+                          name="temperature"
+                          className={styles.input}
+                          placeholder="0°"
+                          inputMode="numeric"
+                          autoComplete="off"
+                          value={temperature}
+                          onChange={(e) => setTemperature(formatTemperature(e.target.value))}
+                        />
+                      </div>
+                      <div className={styles.ampm}>
+                        <MenuSelect
+                          id={`${id}-unit`}
+                          variant="short"
+                          aria-label="Fahrenheit or Celsius"
+                          options={[
+                            { value: 'F', label: '°F' },
+                            { value: 'C', label: '°C' },
+                          ]}
+                          value={unit}
+                          onChange={(v) => setUnit(v as 'F' | 'C')}
+                        />
+                      </div>
+                    </div>
                   </div>
                   <Dropdown
                     id={`${id}-habitat`}

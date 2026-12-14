@@ -20,10 +20,10 @@ import styles from './NewsView.module.css';
  * article opens it in full in the middle column (Figma 1020:5232); "Back"
  * returns to the feed where you left it.
  */
-export function NewsView() {
+export function NewsView({ initialArticle }: { initialArticle?: string } = {}) {
   const [query, setQuery] = useState('');
   const [topic, setTopic] = useState<NewsTopic | null>(null);
-  const [openId, setOpenId] = useState<string | null>(null);
+  const [openId, setOpenId] = useState<string | null>(initialArticle ?? null);
   const open = NEWS_ARTICLES.find((a) => a.id === openId) ?? null;
   const rootRef = useRef<HTMLDivElement>(null);
   const feedScroll = useRef(0);

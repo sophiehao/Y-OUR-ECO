@@ -30,8 +30,8 @@ const NEWS = {
   date: 'August 11, 2024',
   excerpt:
     'Henry Brean, Arizona Daily Star | “Each year in late spring, the forest fills with fireflies that flash in unison at Great SmokyMountains National Park. The synchronous show draws so many spectators to western Tennessee that the park service has to hold a lottery to limit the number of vehicles in the area at the …',
-  /** Link to the full article: not in the design yet. */
-  url: '',
+  /** The full article in News (data/news.ts). */
+  articleId: 'saguaro-fireflies',
 };
 
 const CARD_COUNT = 3;
@@ -44,9 +44,11 @@ interface NudgesProps {
   onClose: () => void;
   /** "View reflections": open that reflection (yours, if you just answered). */
   onViewReflection: (id?: string) => void;
+  /** "Read more on News": open that article in Support's News tab. */
+  onReadNews: (articleId: string) => void;
 }
 
-export function Nudges({ onClose, onViewReflection }: NudgesProps) {
+export function Nudges({ onClose, onViewReflection, onReadNews }: NudgesProps) {
   const [index, setIndex] = useState(0);
   // Which way the cards are paging, so the new card slides in from that side.
   const [dir, setDir] = useState<'open' | 'next' | 'prev'>('open');
@@ -245,15 +247,13 @@ export function Nudges({ onClose, onViewReflection }: NudgesProps) {
                 </div>
               </div>
               <p className={styles.excerpt}>{NEWS.excerpt}</p>
-              {NEWS.url ? (
-                <a className={`${styles.primary} ${styles.newsButton}`} href={NEWS.url} target="_blank" rel="noreferrer">
-                  Read more on News
-                </a>
-              ) : (
-                <button type="button" className={`${styles.primary} ${styles.newsButton}`}>
-                  Read more on News
-                </button>
-              )}
+              <button
+                type="button"
+                className={`${styles.primary} ${styles.newsButton}`}
+                onClick={() => onReadNews(NEWS.articleId)}
+              >
+                Read more on News
+              </button>
             </section>
           )}
 

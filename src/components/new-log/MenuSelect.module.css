@@ -56,6 +56,36 @@
   font-size: 14px;
   line-height: 1.5;
 }
+/* A grey tag inside a sentence (Support's habitat profile), sized to its text. */
+.root[data-variant='chip'] {
+  display: inline-block;
+  flex: none;
+  width: auto;
+  height: auto;
+}
+.root[data-variant='chip'] .button {
+  gap: 10px;
+  padding: 8px 36px 8px 12px;
+  border-radius: 2px;
+  background: var(--color-neutral-lightest);
+  color: var(--color-neutral-black);
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.5;
+  white-space: nowrap;
+  transition: background-color var(--dur-lift) var(--ease-out);
+}
+.root[data-variant='chip'] .button:hover {
+  background: var(--color-neutral-light);
+}
+.root[data-variant='chip'] .caret {
+  right: 12px;
+}
+.root[data-variant='chip'] .option {
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.5;
+}
 .button:focus-visible {
   outline: 2px solid var(--color-neutral-medium);
   outline-offset: 2px;

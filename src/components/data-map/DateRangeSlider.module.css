@@ -1,10 +1,10 @@
 /* Date slider (Figma 728:4065): a 775px line centred at the top, year labels
-   underneath, and a dated tag above each handle. Tags start 94px down, as in
-   the frame. */
+   underneath, and a dated tag above each handle. Tags start 116px down, under
+   the subtitle (Figma 728:4065). */
 .slider {
   position: absolute;
   left: calc(50% - 0.5px);
-  top: 94px;
+  top: 116px;
   width: 775px;
   height: 96px;
   transform: translateX(-50%);

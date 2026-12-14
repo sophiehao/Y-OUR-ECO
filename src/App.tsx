@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Navigation } from './components/navigation/Navigation';
 import { useNavSection } from './components/navigation/useNavSection';
-import { openEntryOnArrival, type EntryTarget } from './components/navigation/openOnArrival';
+import { openArticleOnArrival, openEntryOnArrival, type EntryTarget } from './components/navigation/openOnArrival';
 import { Stage } from './components/stage/Stage';
 import { HomePage } from './pages/HomePage';
 import { LoggingPage, openNewLogOnArrival } from './pages/LoggingPage';
@@ -41,9 +41,19 @@ export function App() {
   };
   // "View log / memory / reflection": open that entry where it lives. Logs open on the
   // Logging page; memories and reflections in Support's past memories / reflections.
+  // A fresh key re-opens a page that's already showing, so it picks up what to open.
+  const [arrival, setArrival] = useState(0);
   const viewEntry = (target: EntryTarget) => {
     openEntryOnArrival(target);
+    setArrival((n) => n + 1);
     selectSection(target.kind === 'log' ? 'logging' : 'community');
+  };
+  // "Read more on News" on the greeting card: Support's News tab, at that article.
+  const readNews = (articleId: string) => {
+    closeNudges();
+    openArticleOnArrival(articleId);
+    setArrival((n) => n + 1);
+    selectSection('community');
   };
 
   return (
@@ -57,9 +67,9 @@ export function App() {
       {section === 'home' ? (
         <HomePage nudgesOpen={nudgesOpen} onCloseNudges={closeNudges} onLogNewSighting={logNewSighting} onViewEntry={viewEntry} />
       ) : section === 'logging' ? (
-        <LoggingPage />
+        <LoggingPage key={arrival} />
       ) : section === 'community' ? (
-        <SupportPage />
+        <SupportPage key={arrival} />
       ) : section === 'map' ? (
         <DataPage />
       ) : (
@@ -69,6 +79,7 @@ export function App() {
       {nudgesOpen && (
         <Nudges
           onClose={closeNudges}
+          onReadNews={readNews}
           onViewReflection={(id) => {
             closeNudges();
             viewEntry({ kind: 'reflection', id: id ?? VISITORS_REFLECTION_ID });

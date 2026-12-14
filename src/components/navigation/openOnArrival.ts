@@ -20,3 +20,19 @@ export function takeEntryTarget(kinds: GardenEntry['kind'][]): EntryTarget | nul
   pending = null;
   return t;
 }
+
+let pendingArticle: string | null = null;
+
+/** Remember a news article to open; Support opens its News tab at it when it mounts. */
+export function openArticleOnArrival(id: string) {
+  pendingArticle = id;
+}
+
+/** The waiting article's id, if any. */
+export function peekArticle(): string | null {
+  return pendingArticle;
+}
+/** Forget it once it's open, so it opens only once. */
+export function clearArticle() {
+  pendingArticle = null;
+}

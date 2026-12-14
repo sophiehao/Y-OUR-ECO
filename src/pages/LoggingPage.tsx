@@ -105,6 +105,8 @@ export function LoggingPage() {
     <>
       <main>
         <h1 className={styles.srOnly}>Your logs</h1>
+        {/* Under the wordmark (Figma "Log home" 728:3904). */}
+        <p className={styles.subtitle}>Log and track species you’ve spotted.</p>
         <LogToolbar
           view={selected}
           onViewChange={setView}

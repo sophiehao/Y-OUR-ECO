@@ -186,6 +186,7 @@
 /* ---- Habitat profile sentences ---- */
 .profile {
   position: absolute;
+  z-index: 10; /* its menus and location map open over the sheets */
   left: 50%;
   top: 147px;
   display: flex;
@@ -249,6 +250,11 @@
   font-size: 14px;
   line-height: 1.5;
   white-space: nowrap;
+}
+/* The profile's chips before "Edit": no arrows, 24px each side (Figma 1047:8823).
+   Clicking Edit swaps them for dropdowns with arrows. */
+.profileTag {
+  padding: 8px 24px;
 }
 .location {
   display: inline-flex;
@@ -362,8 +368,98 @@
 }
 .paperclip {
   position: absolute;
+  z-index: 5;
+  /* On the sheet, so it moves with the paper when it shuffles. */
   left: 468px;
   top: -1px;
+}
+/* Only the first sheet clips on as the page opens; later ones arrive clipped. */
+.stack[data-shuffled] .paperclip {
+  animation: none;
+}
+
+/* ---- Shuffling: click a sheet and it flicks out right, then tucks in behind
+   (like the past reflections stack, EntryGallery's shuffle-out). ---- */
+.stack .sheet {
+  z-index: 2;
+  transition:
+    transform var(--dur-lift) var(--ease-out),
+    box-shadow var(--dur-lift) var(--ease-out);
+}
+.stack[data-shuffles] .sheet:not(.flyingSheet) {
+  cursor: pointer;
+}
+.stack[data-shuffles] .sheet:not(.flyingSheet):hover {
+  transform: translateY(-4px);
+  box-shadow: 0 16px 30px -22px rgba(44, 38, 32, 0.45);
+}
+.flyingSheet {
+  z-index: 3;
+  pointer-events: none;
+  animation: sheet-shuffle-out 720ms var(--ease-out) forwards;
+}
+.stack .flyingSheet {
+  z-index: 3;
+}
+@keyframes sheet-shuffle-out {
+  0% {
+    z-index: 3;
+    transform: translate(0, 0) rotate(0deg);
+  }
+  42% {
+    z-index: 3;
+    transform: translate(330px, -26px) rotate(9deg);
+  }
+  /* Halfway it drops behind both sheets... */
+  50% {
+    z-index: 0;
+    transform: translate(340px, -20px) rotate(8deg);
+  }
+  /* ...and slides in under them, solid the whole way: the two sheets in front
+     cover it as it lands, so it's gone without fading. */
+  100% {
+    z-index: 0;
+    transform: translate(4px, 4px) rotate(-1.6deg) scale(0.94);
+  }
+}
+/* The tilted sheet behind sits above the tucked-in sheet. */
+.stack .backSheet {
+  z-index: 1;
+}
+
+/* "1/3": which sheet is on top, centred 12px under it (Figma 955:5082). */
+.pageCount {
+  position: absolute;
+  left: calc(6px + 264.5px); /* the sheet's centre */
+  top: calc(15px + 505px + 12px);
+  translate: -50% 0;
+  color: var(--color-neutral-black);
+  font-size: 14px;
+  line-height: 1.5;
+  letter-spacing: -0.154px;
+  white-space: nowrap;
+}
+.stackTips .pageCount {
+  left: 264.5px;
+  top: calc(14px + 505px + 12px);
+}
+
+/* A plant without a photo yet: a paper tile with a small flower. */
+.plantNoPhoto {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-neutral-lightest);
+}
+
+/* Editing the profile: "Done" in place of "Edit". */
+.done {
+  border-color: var(--color-neutral-black);
+  background: var(--color-neutral-black);
+  color: var(--color-bg-light);
+}
+.done:hover {
+  background: var(--color-neutral-dark);
 }
 
 .eyebrow {

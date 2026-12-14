@@ -114,11 +114,65 @@
   background: var(--color-neutral-lightest);
   overflow: hidden;
 }
-.avatar img {
+.avatarPlaceholder {
   position: absolute;
   left: 14px;
   top: 13px;
   display: block;
+}
+.avatarPhoto {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Editing: the photo box is a button with a "Change photo" label over it. */
+.avatarEdit {
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
+}
+.avatarOverlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: center;
+  justify-content: center;
+  background: rgba(238, 235, 232, 0.72);
+  color: var(--color-neutral-dark);
+  font-size: 12px;
+  line-height: 1.5;
+  transition: background-color 160ms var(--ease-out);
+}
+.avatarEdit:hover .avatarOverlay {
+  background: rgba(238, 235, 232, 0.88);
+}
+.avatarEdit:focus-visible {
+  outline: 2px solid var(--color-neutral-black);
+  outline-offset: 2px;
+}
+
+.nameInput {
+  display: block;
+  width: 100%;
+  margin: -2px 0 -3px;
+  padding: 1px 0 2px;
+  border: 0;
+  border-bottom: 1px dashed var(--color-neutral-medium);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: inherit;
+}
+.nameInput:focus {
+  outline: none;
+  border-bottom-style: solid;
+  border-bottom-color: var(--color-neutral-black);
 }
 .details {
   position: relative;
@@ -181,6 +235,26 @@
 }
 .edit img {
   display: block;
+}
+/* Save + Cancel take the Edit button's spot, lined up on its right edge
+   (they spill leftward, clear of the paperclip). */
+.editActions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  width: 68px;
+}
+.editActions > .edit {
+  flex: none;
+}
+.save {
+  border-color: var(--color-neutral-black);
+  background: var(--color-neutral-black);
+  color: var(--color-bg-light);
+}
+.save:hover {
+  border-color: var(--color-neutral-dark);
+  background: var(--color-neutral-dark);
 }
 
 /* "Your activity" card (shared with Logging): 474 × 474, 221px into the sheet. */

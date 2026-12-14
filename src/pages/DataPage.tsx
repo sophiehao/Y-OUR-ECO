@@ -85,6 +85,8 @@ export function DataPage() {
   return (
     <main className={styles.page}>
       <h1 className={styles.srOnly}>Data: sightings map</h1>
+      {/* Under the wordmark (Figma "Map" 728:4065). */}
+      <p className={styles.subtitle}>Look at the data we’ve collected so far.</p>
 
       <div className={styles.texture} aria-hidden="true">
         <img src={texture} alt="" />

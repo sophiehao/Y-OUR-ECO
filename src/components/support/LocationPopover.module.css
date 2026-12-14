@@ -1,0 +1,159 @@
+/* Support's location chip and its map pop-up (styled like the new-log form's
+   location box, Figma 728:3914). */
+.root {
+  position: relative;
+  display: inline-block;
+  flex: none;
+}
+
+/* The chip, as on the page, with a dashed edge to show it can be changed. */
+.chip {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 8px 16px 8px 12px;
+  border: 1px dashed var(--color-neutral-medium);
+  border-radius: 2px;
+  color: var(--color-neutral-black);
+  font-size: 14px;
+  line-height: 1.5;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--dur-lift) var(--ease-out);
+}
+.chip:hover,
+.chip[aria-expanded='true'] {
+  background: var(--color-neutral-lightest);
+}
+.chip:focus-visible {
+  outline: 2px solid var(--color-neutral-medium);
+  outline-offset: 2px;
+}
+.chip img {
+  display: block;
+}
+
+.panel {
+  position: absolute;
+  left: 0;
+  top: calc(100% + 8px);
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 501px;
+  padding: 12px;
+  border: 1px solid var(--color-neutral-light);
+  border-radius: 4px;
+  background: var(--color-bg-light);
+  box-shadow: 0 18px 32px -24px rgba(44, 38, 32, 0.45);
+  animation: panel-open 200ms var(--ease-out);
+}
+@keyframes panel-open {
+  from {
+    opacity: 0;
+    translate: 0 -4px;
+  }
+}
+
+/* The map box (same map and scale as the new-log form). */
+.mapArea {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 230px;
+  border: 1px solid var(--color-neutral-medium);
+  background: var(--color-neutral-lightest);
+}
+.mapImage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  opacity: 0.4;
+  pointer-events: none;
+}
+.mapImage img {
+  position: absolute;
+  left: -96.66%;
+  top: -33.27%;
+  width: 237.67%;
+  height: 166.74%;
+  max-width: none;
+  transition:
+    left 500ms var(--ease-out),
+    top 500ms var(--ease-out);
+}
+.dot {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  pointer-events: none;
+  animation: dot-in 300ms var(--ease-out);
+}
+@keyframes dot-in {
+  from {
+    opacity: 0;
+    scale: 0.6;
+  }
+}
+.input {
+  position: relative;
+  width: 240px;
+  transition: translate 300ms var(--ease-out);
+}
+.mapArea[data-located] .input {
+  translate: 0 70px;
+}
+.input input {
+  background: var(--color-bg-light);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.note {
+  color: var(--color-neutral-medium);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.keep {
+  padding: 8px 16px;
+  border: 1px solid var(--color-neutral-black);
+  background: var(--color-neutral-black);
+  color: var(--color-bg-light);
+  font-size: 14px;
+  line-height: 1.5;
+  cursor: pointer;
+  transition: scale 160ms var(--ease-out);
+}
+.keep:active {
+  scale: 0.97;
+}
+.keep:focus-visible {
+  outline: 2px solid var(--color-neutral-medium);
+  outline-offset: 2px;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel,
+  .dot {
+    animation: none;
+  }
+  .mapImage img,
+  .input {
+    transition: none;
+  }
+}

@@ -20,8 +20,8 @@ interface MenuSelectProps {
   /** Shown while nothing is chosen. */
   placeholder?: string;
   /** "folder": the header's folder picker. "field": a form field (Habitat, Weather).
-   *  "short": a small field picker (AM/PM). */
-  variant: 'folder' | 'field' | 'short';
+   *  "short": a small field picker (AM/PM). "chip": a grey tag in a sentence (Support's profile). */
+  variant: 'folder' | 'field' | 'short' | 'chip';
   'aria-label'?: string;
 }
 
